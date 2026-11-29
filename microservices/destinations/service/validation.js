@@ -22,6 +22,7 @@ export const VALID_TYPES = [
   'dolina', 'plyazh', 'ostrov', 'park', 'zapovednik', 'muzej',
   'vidovaya-ploshchadka', 'rodnik',
   'ushchele', 'istoricheskie',
+  'zoo',
 ]
 
 // Валидация slug типа: проверка на существование в списке
