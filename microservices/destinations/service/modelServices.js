@@ -630,13 +630,15 @@ class Model extends PDO {
        FROM ${rid}`
     )
     const selfLoc = pull(self)
+    // полный путь от корня ДО этого узла (родители узла-региона сверху),
+    // напр. russia/gornyj-altaj — префикс для ссылок на всех потомков
+    const chain = await this.parentsChain(rid)
+    const rootPathSlugs = (chain || []).map(c => c.slug).reverse()
     if (selfLoc && self.title) {
       const ts = Array.isArray(self.typeSlug) ? self.typeSlug[0] : self.typeSlug
       const tn = Array.isArray(self.typeName) ? self.typeName[0] : self.typeName
       const ti = Array.isArray(self.typeIcon) ? self.typeIcon[0] : self.typeIcon
-      const chain = await this.parentsChain(rid)
-      const pathSlugs = (chain || []).map(c => c.slug).reverse()
-      const fullSlug = pathSlugs.join('/')
+      const fullSlug = rootPathSlugs.join('/')
       points.push({ name: self.title, level: self.level, summary: self.summary || '', thumbnail: self.thumbnail || '', slug: self.slug || '', fullSlug: fullSlug, typeSlug: ts || null, typeName: tn || null, typeIcon: ti || null, ...selfLoc })
       center = selfLoc
     }
@@ -663,9 +665,11 @@ class Model extends PDO {
         const ts = Array.isArray(d.typeSlug) ? d.typeSlug[0] : d.typeSlug
         const tn = Array.isArray(d.typeName) ? d.typeName[0] : d.typeName
         const ti = Array.isArray(d.typeIcon) ? d.typeIcon[0] : d.typeIcon
-        // полный путь от корня: $path даёт [корень, промежуточные, этот]
-        const pathSlugs = (d.path || []).map(rid => slugMap[String(rid)]).filter(Boolean)
-        const fullSlug = pathSlugs.join('/')
+        // полный путь от корня: rootPathSlugs = путь до узла-региона (russia/gornyj-altaj),
+        // d.path начинается С самого региона → отбрасываем первый RID (это сам регион)
+        // и добавляем остаток от региона вниз → полный URL russia/gornyj-altaj/<...>
+        const relSlugs = (d.path || []).slice(1).map(rid => slugMap[String(rid)]).filter(Boolean)
+        const fullSlug = rootPathSlugs.concat(relSlugs).join('/')
         points.push({ name: d.title, level: d.level, summary: d.summary || '', thumbnail: d.thumbnail || '', slug: d.slug || '', fullSlug: fullSlug, typeSlug: ts || null, typeName: tn || null, typeIcon: ti || null, ...loc })
       }
     }
