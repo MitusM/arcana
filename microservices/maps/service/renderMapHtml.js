@@ -117,7 +117,7 @@ function renderMapHtml(opts = {}) {
       valley:'#22c55e', beach:'#eab308', island:'#14b8a6',
       park:'#84cc16', reserve:'#15803d', museum:'#f97316',
       viewpoint:'#ef4444', spring:'#38bdf8',
-      canyon:'#78716c', monument:'#b45309', zoo:'#d97706'
+      canyon:'#78716c', monument:'#b45309', zoo:'#d97706', castle:'#475569'
     };
     const TYPE_NAMES = {
       lake:'Озеро', waterfall:'Водопад', mountain:'Гора',
@@ -125,7 +125,7 @@ function renderMapHtml(opts = {}) {
       valley:'Долина', beach:'Пляж', island:'Остров',
       park:'Парк', reserve:'Заповедник', museum:'Музей',
       viewpoint:'Смотровая', spring:'Родник',
-      canyon:'Ущелье', monument:'Исторические', zoo:'Зоопарк'
+      canyon:'Ущелье', monument:'Исторические', zoo:'Зоопарк', castle:'Крепость'
     };
     // ── Инлайн SVG иконки 14 типов (масштаб 12×12, встраиваются в pin) ──
     // Где возможно — Maki-стиль, иначе минималистичный силуэт.
@@ -146,7 +146,8 @@ function renderMapHtml(opts = {}) {
       spring:'<svg viewBox="0 0 15 15" width="24" height="24"><ellipse cx="7.5" cy="10" rx="3.5" ry="3" fill="#fff"/><path d="M5 8c1-3 2-4 2.5-6.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>',
       canyon:'<svg viewBox="0 0 15 15" width="24" height="24"><path d="M1 13c2-3 4-10 6.5-10S14 10 14 13M3 13V8h2v5M7 13V3h1v10M10 13V8h2v5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>',
       monument:'<svg viewBox="0 0 15 15" width="24" height="24"><rect x="5.5" y="2" width="4" height="1" fill="#fff"/><rect x="5" y="3" width="5" height="1" fill="#fff"/><path d="M6 4v8l-2 1v1h7v-1l-2-1V4" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="7.5" cy="6" r="1.5" fill="#fff"/></svg>',
-      zoo:'<svg viewBox="0 0 15 15" width="24" height="24"><ellipse cx="7.5" cy="10" rx="5" ry="3" fill="#fff"/><circle cx="4.5" cy="5" r="1.8" fill="#fff"/><circle cx="7.5" cy="3.5" r="1.8" fill="#fff"/><circle cx="10.5" cy="5" r="1.8" fill="#fff"/><circle cx="5.5" cy="7" r="1.3" fill="#fff"/><circle cx="9.5" cy="7" r="1.3" fill="#fff"/></svg>'
+      zoo:'<svg viewBox="0 0 15 15" width="24" height="24"><ellipse cx="7.5" cy="10" rx="5" ry="3" fill="#fff"/><circle cx="4.5" cy="5" r="1.8" fill="#fff"/><circle cx="7.5" cy="3.5" r="1.8" fill="#fff"/><circle cx="10.5" cy="5" r="1.8" fill="#fff"/><circle cx="5.5" cy="7" r="1.3" fill="#fff"/><circle cx="9.5" cy="7" r="1.3" fill="#fff"/></svg>',
+      castle:'<svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2 7h20v13.8a.2.2 0 0 1-.2.2H2.2a.2.2 0 0 1-.2-.2z"/><path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7.94 21v-6a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v6M2 7V3.2a.2.2 0 0 1 .2-.2h3.6a.2.2 0 0 1 .2.2V7m4 0V3.2a.2.2 0 0 1 .2-.2h3.6a.2.2 0 0 1 .2.2V7m4 0V3.2a.2.2 0 0 1 .2-.2h3.6a.2.2 0 0 1 .2.2V7"/></svg>'
     };
 
     // валидные точки (lat/lng обязательны)
