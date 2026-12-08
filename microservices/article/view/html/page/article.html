@@ -7,22 +7,6 @@
      related: [{url, cardTitle, image, intro}]
    ============================================================ #}
 
-{% if breadcrumb %}
-<nav class="art-breadcrumb" aria-label="breadcrumb">
-  <ol>
-    {% for crumb in breadcrumb %}
-    <li>
-      {% if crumb.current %}
-      <span aria-current="page">{{ crumb.name }}</span>
-      {% else %}
-      <a href="{{ crumb.url }}">{{ crumb.name }}</a>
-      {% endif %}
-    </li>
-    {% endfor %}
-  </ol>
-</nav>
-{% endif %}
-
 <article class="art-article">
   <h1 class="art-h1">{{ h1 }}</h1>
   {% if description %}<p class="art-desc">{{ description }}</p>{% endif %}

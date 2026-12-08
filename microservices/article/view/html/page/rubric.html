@@ -8,22 +8,6 @@
      articles:  [{url, cardTitle, image, intro, description}] — статьи
    ============================================================ #}
 
-{% if breadcrumb %}
-<nav class="art-breadcrumb" aria-label="breadcrumb">
-  <ol>
-    {% for crumb in breadcrumb %}
-    <li>
-      {% if crumb.current %}
-      <span aria-current="page">{{ crumb.name }}</span>
-      {% else %}
-      <a href="{{ crumb.url }}">{{ crumb.name }}</a>
-      {% endif %}
-    </li>
-    {% endfor %}
-  </ol>
-</nav>
-{% endif %}
-
 {% if image %}
 <div class="art-hero">
   <img class="art-hero-bg" src="{{ image }}" alt="{{ h1 }}" loading="eager" fetchpriority="high" />

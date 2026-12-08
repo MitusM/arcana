@@ -619,6 +619,10 @@ const endpoints = async (app) => {
           if (article) {
             const chain = await db.parentsChain(parentRubric['@rid'])
             const breadcrumb = buildBreadcrumb(chain, parentRubric.url)
+            // Родительская рубрика не текущая на странице статьи — снять флаг
+            if (breadcrumb.length && breadcrumb[breadcrumb.length - 1].current) {
+              breadcrumb[breadcrumb.length - 1].current = false
+            }
             breadcrumb.push({
               name: cardFields(article).title,
               url: `/article/${slugs.join('/')}`,

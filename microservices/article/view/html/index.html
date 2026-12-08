@@ -19,8 +19,8 @@
     <meta name="csrf-token" content="{{ csrf }}" />
     <link rel="stylesheet" href="/public/css/style.css" />
     <link rel="stylesheet" href="/public/css/vendors.css" />
-    <link rel="stylesheet" href="/public/css/article.css" />
     {% if admin_page %}
+    <link rel="stylesheet" href="/public/css/article.css" />
     <link rel="stylesheet" href="/public/css/article_admin.css" />
     {# dropzone v6 через CDN #}
     <link href="https://unpkg.com/dropzone@6.0.0-beta.1/dist/dropzone.css" rel="stylesheet" type="text/css" />
@@ -30,7 +30,7 @@
     {% if admin_page %}
 
     {# Админ-SPA: собственный chrome внутри admin.html, на всю ширину #}
-    <main class="art-main art-main-admin" role="main">
+    <main class="site-main art-main-admin" role="main">
       {% include page %}
     </main>
 
@@ -45,12 +45,10 @@
 
     {% else %}
 
-    {# Публичные SEO-страницы #}
-    <nav class="art-nav" role="navigation">
-      <div class="wrap"><a href="/article/">Статьи</a></div>
-    </nav>
+    {# Публичные SEO-страницы — единый хедер из assets/view #}
+    {% include "header.html" %}
 
-    <main class="art-main" role="main">
+    <main class="site-main" role="main">
       {% include page %}
     </main>
 
