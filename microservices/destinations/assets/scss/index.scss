@@ -286,7 +286,11 @@ h2.dest-h2 {
   border-radius: 20px;
   background: #f0fdf4;
   font-size: 0.9rem;
-  color: #166534;
+  .dest-geo-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
   .dest-geo-coord {
     white-space: nowrap;
   }

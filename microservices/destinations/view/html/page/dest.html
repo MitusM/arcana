@@ -54,8 +54,8 @@
     {% endif %}
     {% if destLat and destLng %}
     <div class="dest-geo">
-      <span class="dest-geo-coord">Ш: {{ destLat }}</span>
-      <span class="dest-geo-coord">Д: {{ destLng }}</span>
+      <img class="dest-geo-icon" src="/public/images/geo.svg" alt="" />
+      <span class="dest-geo-coord">{{ destLat }},{{ destLng }}</span>
     </div>
     {% endif %}
   </div>

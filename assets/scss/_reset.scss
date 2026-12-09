@@ -68,6 +68,15 @@ body {
   height: 100%;
 }
 
+figure {
+  figcaption {
+    color: #999;
+    display: block;
+    margin-top: 0.25rem;
+    text-align: center;
+  }
+}
+
 body {
   margin: 0;
   padding: 0;
