@@ -173,6 +173,28 @@
   white-space: nowrap;
 }
 
+// бейдж уровня: иконка + слово. Слово ужимается (ellipsis), полное имя в title.
+// Без uppercase — заглавные шире строчных и выталкивали название из строки.
+.adm-item-badge.adm-badge-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 96px;
+  text-transform: none;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.adm-item-badge.adm-badge-level svg {
+  flex-shrink: 0;
+}
+
+.adm-badge-level-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .adm-item-title {
   font-weight: 600;
   flex: 1;

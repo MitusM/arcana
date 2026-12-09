@@ -32,6 +32,26 @@ import translitFactory from 'cyrillic-to-translit-js'
     attraction: 'достопримечательность',
   }
 
+  // иконка уровня для бейджа (inline SVG, stroke currentColor → цвет текста бейджа)
+  var LEVEL_ICON = {
+    country: '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M2 8h12M8 1.5c2.2 2 2.2 11 0 13-2.2-2-2.2-11 0-13z"/></svg>',
+    region: '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14.5s-5.5-4-5.5-8a5.5 5.5 0 0 1 11 0c0 4-5.5 8-5.5 8z"/><circle cx="8" cy="6.5" r="2"/></svg>',
+    place: '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5L8 2l5.5 4.5V14a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/><path d="M6 14.5V9h4v5.5"/></svg>',
+    attraction: '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5l2 4.2 4.5.6-3.3 3.2.8 4.5L8 11.8l-4 2.2.8-4.5L1.5 6.3l4.5-.6z"/></svg>',
+  }
+
+  // бейдж уровня: иконка + слово (слово ужимается ellipsis, полный текст — в title)
+  function levelBadgeHtml(n) {
+    var label = LEVEL_LABEL[n.level] || n.level || ''
+    var icon = LEVEL_ICON[n.level] || ''
+    return (
+      '<span class="adm-item-badge adm-badge-level" title="' + esc(label) + '">' +
+      icon +
+      '<span class="adm-badge-level-txt">' + esc(label) + '</span>' +
+      '</span>'
+    )
+  }
+
   // Типы DestType — из adminData.types
   var TYPES = parsed.types || []
 
@@ -441,7 +461,7 @@ import translitFactory from 'cyrillic-to-translit-js'
     var isPub = n.status === 'published'
     item.innerHTML =
       '<span class="adm-item-title">' + esc(n.title || n.slug) + '</span>' +
-      '<span class="adm-item-badge">' + esc(LEVEL_LABEL[n.level] || n.level) + '</span>' +
+      levelBadgeHtml(n) +
       statusBadge(n.status) +
       '<span class="adm-item-actions">' +
       '<button class="adm-btn adm-btn-mini" data-act="pub" title="' +
@@ -465,7 +485,7 @@ import translitFactory from 'cyrillic-to-translit-js'
       '<span class="adm-item-title">' + esc(n.title || n.slug) + '</span>' +
       '<span class="adm-item-path">' + esc(n.path || '') + '</span>' +
       '</span>' +
-      '<span class="adm-item-badge">' + esc(LEVEL_LABEL[n.level] || n.level) + '</span>' +
+      levelBadgeHtml(n) +
       statusBadge(n.status) +
       '<span class="adm-item-actions">' +
       '<button class="adm-btn adm-btn-mini" data-act="pub">' +
