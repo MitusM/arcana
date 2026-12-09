@@ -169,6 +169,7 @@ class Images extends File {
       : this.resolve([].slice.call(arguments, 1).join(''))
 
     return await imagemin(file, {
+      glob: false,
       destination: this.mkDir(folder),
       plugins: [imageminWebp(webpQuality)],
     })
