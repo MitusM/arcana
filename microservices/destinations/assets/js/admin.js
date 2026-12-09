@@ -445,12 +445,13 @@ import translitFactory from 'cyrillic-to-translit-js'
   }
 
   // ---- строка списка (ребёнок текущего узла) ----
+  // статус публикации — компактный кружок (зелёный = опубликовано, жёлтый = черновик),
+  // полный текст в title, чтобы не занимать ширину строки.
   function statusBadge(st) {
     var pub = st === 'published'
     return (
-      '<span class="adm-item-badge adm-badge-' + (pub ? 'pub' : 'draft') + '" title="' +
-      (pub ? 'Опубликовано' : 'Черновик') + '">' +
-      (pub ? 'Опубликовано' : 'Черновик') + '</span>'
+      '<span class="adm-status-dot adm-status-' + (pub ? 'pub' : 'draft') + '" title="' +
+      (pub ? 'Опубликовано' : 'Черновик') + '"></span>'
     )
   }
   function makeItem(n) {
