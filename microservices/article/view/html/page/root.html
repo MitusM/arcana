@@ -19,8 +19,8 @@
     {% endif %}
     <div class="ac-body">
       {% if not c.image %}<span class="t">{{ c.cardTitle }}</span>{% endif %}
-      {% if c.description %}<span class="ac-desc">{{ c.description }}</span>
-      {% elif c.intro %}<span class="ac-desc">{{ c.intro }}</span>{% endif %}
+      {% if c.intro %}<span class="ac-desc">{{ c.intro }}</span>
+      {% elif c.description %}<span class="ac-desc">{{ c.description }}</span>{% endif %}
     </div>
   </a>
   {% endfor %}
