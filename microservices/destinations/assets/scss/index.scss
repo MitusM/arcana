@@ -12,16 +12,7 @@ body {
   background: #fff;
 }
 
-h1.dest-h1 {
-  font-size: 2rem;
-  margin: 0 0 16px;
-}
-
-.dest-desc {
-  font-size: 1.05rem;
-  color: #374151;
-  margin-bottom: 28px;
-}
+// Базовые h1.dest-h1 / .dest-desc вынесены в единый фронтенд (assets/scss/hero.scss)
 
 // ------------------------------------------------------------
 
