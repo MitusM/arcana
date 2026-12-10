@@ -9,12 +9,13 @@
    ============================================================ #}
 
 {% if image %}
-<div class="art-hero">
-  <img class="art-hero-bg" src="{{ image }}" alt="{{ h1 }}" loading="eager" fetchpriority="high" />
-  <div class="art-hero-shade"></div>
-  <div class="art-hero-inner">
-    <h1 class="art-h1 art-h1-over">{{ h1 }}</h1>
-    {% if description %}<p class="art-desc art-desc-over">{{ description }}</p>{% endif %}
+{# Единый hero-блок как в destinations: те же классы .dest-hero*, стили — из assets/scss/hero.scss #}
+<div class="dest-hero">
+  <img class="dest-hero-bg" src="{{ image }}" alt="{{ h1 }}" loading="eager" fetchpriority="high" />
+  <div class="dest-hero-shade"></div>
+  <div class="dest-hero-inner">
+    <h1 class="dest-h1 dest-h1-over">{{ h1 }}</h1>
+    {% if description %}<p class="dest-desc dest-desc-over">{{ description }}</p>{% endif %}
   </div>
 </div>
 {% else %}
