@@ -33,7 +33,7 @@ h2.art-h2 {
 // ---- Сетка карточек (как .dest-grid/.dest-card) ----
 .art-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -54,6 +54,7 @@ h2.art-h2 {
   }
 
   .ac-media {
+    position: relative;
     aspect-ratio: 16 / 9;
     background: #f3f4f6;
     overflow: hidden;
@@ -66,6 +67,21 @@ h2.art-h2 {
     display: block;
   }
 
+  // Заголовок поверх фото: по центру, белый
+  .ac-media .t {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    text-align: center;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.05rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  }
+
   .ac-body {
     padding: 14px;
     display: flex;
@@ -73,7 +89,8 @@ h2.art-h2 {
     align-items: flex-start;
   }
 
-  .t {
+  // Заголовок без фото (карточка без image) — обычный блочный
+  .ac-body .t {
     font-weight: 600;
     font-size: 1.05rem;
   }

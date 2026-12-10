@@ -12,10 +12,13 @@
   {% for c in rubrics %}
   <a class="art-card" href="{{ c.url }}">
     {% if c.image %}
-    <div class="ac-media"><img class="ac-img" src="{{ c.image }}" alt="{{ c.cardTitle }}" loading="lazy" /></div>
+    <div class="ac-media">
+      <img class="ac-img" src="{{ c.image }}" alt="{{ c.cardTitle }}" loading="lazy" />
+      <span class="t">{{ c.cardTitle }}</span>
+    </div>
     {% endif %}
     <div class="ac-body">
-      <span class="t">{{ c.cardTitle }}</span>
+      {% if not c.image %}<span class="t">{{ c.cardTitle }}</span>{% endif %}
       {% if c.description %}<span class="ac-desc">{{ c.description }}</span>
       {% elif c.intro %}<span class="ac-desc">{{ c.intro }}</span>{% endif %}
     </div>
