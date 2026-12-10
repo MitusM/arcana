@@ -38,7 +38,3 @@
   {% for item in articles %}{% include "./article-card.html" %}{% endfor %}
 </div>
 {% endif %}
-
-{% if (not children or not children.length) and (not articles or not articles.length) %}
-<p class="art-empty">Материалы раздела ещё не опубликованы.</p>
-{% endif %}
