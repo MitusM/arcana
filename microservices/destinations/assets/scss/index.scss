@@ -483,7 +483,13 @@ h2.dest-h2 {
   font-weight: 600;
   color: #2563eb;
   text-decoration: none;
+  white-space: nowrap;
   &:hover {
     text-decoration: underline;
   }
+}
+
+// После добавления: «✓ Добавлено!» + «Открыть поездку →» в одну строку
+.dest-add-trip-option--added {
+  white-space: nowrap;
 }

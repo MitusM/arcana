@@ -200,20 +200,23 @@ window.DestTrips = {
         if (data.place) {
           // ссылка на поездку, не закрываем дропдаун сразу
           var label = data.duplicated ? '✓ Уже добавлено' : '✓ Добавлено!'
-          el.innerHTML =
-            label +
-            ' <a class="dest-add-trip-open" href="/trips/map/' +
+          // Заменяем опцию на блок с текстом + ссылкой «Открыть поездку».
+          // ВАЖНО: <a> внутри <a> — невалидно, браузер рвёт вложенную ссылку,
+          // она выпадает из опции и перестаёт кликаться.
+          var wrap = document.createElement('div')
+          wrap.className =
+            'dest-add-trip-option dest-add-trip-option--has dest-add-trip-option--added'
+          wrap.innerHTML =
+            '<span class="dest-add-trip-has">' + label + '</span>' +
+            '<a class="dest-add-trip-open" href="/trips/map/' +
             encodeURIComponent(tripId) +
             '">Открыть поездку →</a>'
-          el.classList.add('dest-add-trip-option--has')
+          el.parentNode.replaceChild(wrap, el)
         } else if (data.error === 'unauthorized') {
           el.textContent = 'Войдите, чтобы добавить'
         } else {
           el.textContent = '✗ Ошибка: ' + (data.error || 'неизвестная')
         }
-        // если добавили — больше не даём жать повторно в этой же сессии
-        if (data.place) el.style.pointerEvents = 'none'
-        else el.style.pointerEvents = ''
       })
       .catch(function (err) {
         el.textContent = '✗ Ошибка сети'
