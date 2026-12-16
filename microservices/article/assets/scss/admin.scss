@@ -211,8 +211,18 @@
   &:hover {
     background: #f9fafb;
   }
+  // перетаскиваемый элемент
+  &.is-dragging {
+    opacity: 0.45;
+  }
+  // линия-индикатор места вставки
   &.drag-over {
     border-top: 2px solid #2563eb;
+    background: #eff6ff;
+  }
+  &.drag-over-after {
+    border-bottom: 2px solid #2563eb;
+    background: #eff6ff;
   }
 }
 

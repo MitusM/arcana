@@ -383,18 +383,53 @@ var _tr = translitFactory({ preset: 'ru' })
   //  Drag-n-drop сортировка соседей
   // ============================================================
   function makeSortable(container, kind) {
-    // HTML5 DnD: перетаскивание соседей внутри контейнера
+    // HTML5 DnD: делегирование на контейнер (один раз), вставка по координатам курсора.
+    if (container.__sortableBound) return
+    container.__sortableBound = true
     var dragEl = null
-    container.querySelectorAll('.adm-item').forEach(function (item) {
-      item.addEventListener('dragstart', function () { dragEl = item })
-      item.addEventListener('dragend', function () { dragEl = null; saveOrder(container, kind) })
-      item.addEventListener('dragover', function (ev) {
-        ev.preventDefault()
-        if (!dragEl || dragEl === item) return
-        var rect = item.getBoundingClientRect()
-        var after = ev.clientY > rect.top + rect.height / 2
-        item.parentNode.insertBefore(dragEl, after ? item.nextSibling : item)
+
+    container.addEventListener('dragstart', function (ev) {
+      var item = ev.target.closest('.adm-item')
+      if (!item) return
+      dragEl = item
+      item.classList.add('is-dragging')
+      try { ev.dataTransfer.setData('text/plain', item.getAttribute('data-rid') || '') } catch (_) { /* ignore */ }
+    })
+
+    container.addEventListener('dragover', function (ev) {
+      if (!dragEl) return
+      ev.preventDefault()
+      ev.dataTransfer.dropEffect = 'move'
+      var target = ev.target.closest('.adm-item')
+      if (!target || target === dragEl) return
+
+      var rect = target.getBoundingClientRect()
+      var after = ev.clientY > rect.top + rect.height / 2
+      var ref = after ? target.nextSibling : target
+      if (dragEl.nextSibling !== ref) container.insertBefore(dragEl, ref)
+
+      container.querySelectorAll('.drag-over,.drag-over-after').forEach(function (n) {
+        n.classList.remove('drag-over', 'drag-over-after')
       })
+      target.classList.add(after ? 'drag-over-after' : 'drag-over')
+    })
+
+    container.addEventListener('dragleave', function (ev) {
+      if (!container.contains(ev.relatedTarget)) {
+        container.querySelectorAll('.drag-over,.drag-over-after').forEach(function (n) {
+          n.classList.remove('drag-over', 'drag-over-after')
+        })
+      }
+    })
+
+    container.addEventListener('drop', function (ev) { ev.preventDefault() })
+
+    container.addEventListener('dragend', function (ev) {
+      container.querySelectorAll('.is-dragging,.drag-over,.drag-over-after').forEach(function (n) {
+        n.classList.remove('is-dragging', 'drag-over', 'drag-over-after')
+      })
+      dragEl = null
+      if (ev.target.closest('.adm-item')) saveOrder(container, kind)
     })
   }
 
