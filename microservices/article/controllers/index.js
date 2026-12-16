@@ -346,6 +346,11 @@ const endpoints = async (app) => {
         if (dup) return res.status(409).json({ status: 409, message: 'url уже занят в этой рубрике' })
       }
       const result = await db.updateRubric(rid, clean)
+      // command() возвращает {err, done:false} при ошибке SQL — не маскировать под успех
+      if (!result || result.err) {
+        console.log('⚡ err::article admin rubric update =>', result && result.err)
+        return errorHandler(res, (result && result.err) || 'Ошибка сохранения', 500)
+      }
       await invalidatePageCache()
       return res.status(200).json({ status: 200, result })
     } catch (err) {
@@ -436,6 +441,11 @@ const endpoints = async (app) => {
       const { ok, errors, clean } = validateArticleInput(body, { requireTitle: false })
       if (!ok) return res.status(400).json({ status: 400, message: errors.join('; ') })
       const result = await db.updateArticle(rid, clean)
+      // command() возвращает {err, done:false} при ошибке SQL — не маскировать под успех
+      if (!result || result.err) {
+        console.log('⚡ err::article admin article update =>', result && result.err)
+        return errorHandler(res, (result && result.err) || 'Ошибка сохранения', 500)
+      }
       await invalidatePageCache()
       return res.status(200).json({ status: 200, result })
     } catch (err) {

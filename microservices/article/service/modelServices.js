@@ -102,9 +102,17 @@ class Model extends PDO {
     return s
   }
 
-  /** Экранировать строку для inline SQL-литерала (обратный слэш + одиночная кавычка). */
+  /** Экранировать строку для inline SQL-литерала.
+   *  ArcadeDB PG Wire НЕ принимает реальные \n/\r/\t внутри строкового литерала
+   *  (token recognition error) — экранируем их в escape-последовательности,
+   *  как это уже сделано в destinations (_sqlStr). */
   _esc(s) {
-    return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+    return String(s)
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n')
+      .replace(/\t/g, '\\t')
   }
 
   /** Сериализовать значение в inline SQL-литерал ArcadeDB.
