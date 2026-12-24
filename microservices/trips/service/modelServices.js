@@ -310,19 +310,44 @@ class Model extends PDO {
 
   //  Места поездки (обход от Trip по ребру TripPlace)
   //  ArcadeDB (PG Wire): концы ребра в @out/@in, а НЕ в колонках out/in.
+  //
+  //  Оптимизация (2026-12-24): раньше был N+1 — запрос рёбер + по одному
+  //  SELECT на каждое место (для поездки с 10 местами = 11 запросов, каждый
+  //  холодный ~85 мс). Теперь: 1 графовый обход expand(out('TripPlace')) —
+  //  все места разом (тёплый ~1-4 мс), + 1 лёгкий запрос рёбер для данных
+  //  ребра (note/day/added_at), мержим по @rid. Итого 2 запроса вместо 1+N.
   async getTripPlaces(tripRid) {
+    // места одним запросом (графовый обход от Trip по TripPlace)
+    // ⚠ ArcadeDB PG Wire: expand(out('TripPlace')) может вернуть ЛИШНИЕ
+    // записи (напр. User через TripMember) — фильтруем по @type === 'Place'.
+    const raw = await this.queryAll(
+      'SELECT expand(out("TripPlace")) FROM Trip WHERE @rid = ' + tripRid,
+    )
+    const places = (raw || []).filter((p) => p && String(p['@type']) === 'Place')
+    if (!places.length) return []
+
+    // данные рёбер одним лёгким запросом (для note/day/added_at и т.п.)
     const edges = await this.queryAll(
       'SELECT @out AS out, @in AS in, added_at, added_by, day, note, article_id, article_rid FROM TripPlace WHERE @out = ' +
         tripRid,
     )
-    if (!edges) return []
-    // рёбра дают in (Place RID) — это места поездки
-    const out = []
-    for (const e of edges) {
-      const place = await this.getPlace(e.in)
-      if (place) out.push({ ...place, added_at: e.added_at, added_by: e.added_by, day: e.day, note: e.note, article_id: e.article_id, article_rid: e.article_rid })
+    const edgeByPlace = new Map()
+    for (const e of edges || []) {
+      edgeByPlace.set(String(e.in), e)
     }
-    return out
+
+    return places.map((place) => {
+      const e = edgeByPlace.get(String(place['@rid']))
+      return {
+        ...place,
+        added_at: e && e.added_at,
+        added_by: e && e.added_by,
+        day: e && e.day,
+        note: e && e.note,
+        article_id: e && e.article_id,
+        article_rid: e && e.article_rid,
+      }
+    })
   }
 
   //  Найти канонический GeoObject места (дедуп): сначала по osm_id,

@@ -28,26 +28,31 @@ const action = async (app) => {
         return res.status(400).json({ error: 'trips:list-user requires user (rid|username|_id)' })
       }
 
-      //  резолв юзера через users user:get (по rid|username|_id), получаем RID
-      const userQP = rid
-        ? { rid }
-        : username
-          ? { username }
-          : { _id }
-      let user = null
-      try {
-        const resp = await res.app.ask('users', { server: { action: 'user:get', meta: userQP } })
-        user = resp && resp.response ? resp.response.user : resp && resp.user
-      } catch (err) {
-        console.log('⚡ err::trips:list-user user:get', err)
-      }
-      if (!user || !user.rid) {
-        return res.status(404).json({ error: 'user_not_found' })
+      //  резолв юзера: по rid — уже нормализован, не дёргаем шину (экономия
+      //  ~50-100 мс round-trip на users:user:get; rid формата '#cluster:pos'
+      //  и так принимается listTrips/tripsOfUser). По username/_id — резолвим
+      //  через users:user:get, чтобы получить rid.
+      let userRid = null
+      if (rid) {
+        userRid = String(rid)
+      } else {
+        const userQP = username ? { username } : { _id }
+        let user = null
+        try {
+          const resp = await res.app.ask('users', { server: { action: 'user:get', meta: userQP } })
+          user = resp && resp.response ? resp.response.user : resp && resp.user
+        } catch (err) {
+          console.log('⚡ err::trips:list-user user:get', err)
+        }
+        if (!user || !user.rid) {
+          return res.status(404).json({ error: 'user_not_found' })
+        }
+        userRid = String(user.rid)
       }
 
       const archived = !!(meta.archived === true || meta.archived === '1' || meta.archived === 'true')
-      const owned = await db.listTrips(user.rid, archived)
-      const shared = await db.tripsOfUser(user.rid)
+      const owned = await db.listTrips(userRid, archived)
+      const shared = await db.tripsOfUser(userRid)
       const ownedRids = new Set((owned || []).map((t) => String(t['@rid'])))
       const all = []
       for (const t of owned || []) all.push(t)
