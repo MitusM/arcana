@@ -18,7 +18,7 @@
     {% endif %}
     <div class="dc-body">
       <span class="lv">{{ c.level }}</span>
-      <span class="t">{{ c.title }}</span>
+      <h3 class="t">{{ c.title }}</h3>
       {% if c.description %}<span class="dc-desc">{{ c.description }}</span>{% endif %}
       {% if c.content %}<span class="dc-content">{{ c.content | safe }}</span>{% endif %}
     </div>

@@ -11,18 +11,25 @@
    ============================================================ #}
 
 {# ---------- Карточка места/хаба (как на /destinations/) ----------
-   Поля: url, image, level, cardTitle (H1 если отличен от title, иначе title), intro #}
-{% macro destCard(c) %}
-<a class="dest-card" href="{{ c.url }}">
+   Поля: url, image, level, cardTitle (H1 если отличен от title, иначе title), intro
+   li — номер позиции в ItemList (для блоков «Что посмотреть»/«Похожие места»),
+   false — обычная карточка без микроразметки (Топ-места, корень, категории). #}
+{% macro destCard(c, li=false) %}
+{% if li %}
+<div class="dest-grid-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<meta itemprop="position" content="{{ li }}" />
+{% endif %}
+<a class="dest-card" href="{{ c.url }}"{% if li %} itemprop="item" itemscope itemtype="https://schema.org/Thing"{% endif %}>
   {% if c.image %}
-  <div class="dc-media"><img class="dc-img" src="{{ c.image }}" alt="{{ c.cardTitle }}" loading="lazy" /></div>
+  <div class="dc-media"><img class="dc-img" src="{{ c.image }}" alt="{{ c.cardTitle }}" loading="lazy"{% if li %} itemprop="image"{% endif %} /></div>
   {% endif %}
   <div class="dc-body">
     {% if c.level %}<span class="lv">{{ c.level }}</span>{% endif %}
-    <span class="t">{{ c.cardTitle }}</span>
-    {% if c.intro %}<span class="dc-desc">{{ c.intro }}</span>{% endif %}
+    <h3 class="t"{% if li %} itemprop="name"{% endif %}>{{ c.cardTitle }}</h3>
+    {% if c.intro %}<span class="dc-desc"{% if li %} itemprop="description"{% endif %}>{{ c.intro }}</span>{% endif %}
   </div>
 </a>
+{% if li %}</div>{% endif %}
 {% endmacro %}
 
 {# ---------- Карточка места/хаба (как на /destinations/) ----------
@@ -115,9 +122,9 @@
 {# ---------- Подместа / достопримечательности (для хабов) ---------- #}
 {% if children and children.length %}
 <h2 class="dest-h2">{% if level == 'country' %}Направления{% elif level == 'region' %}Места и достопримечательности{% else %}Что посмотреть{% endif %}</h2>
-<div class="dest-grid dest-grid--2col">
+<div class="dest-grid dest-grid--2col" itemscope itemtype="https://schema.org/ItemList">
   {% for child in children %}
-    {{ destCard(child) }}
+    {{ destCard(child, loop.index) }}
   {% endfor %}
 </div>
 {% endif %}
@@ -126,9 +133,9 @@
 {% if siblings and siblings.length %}
 <div class="dest-links">
   <h2 class="dest-h2">Похожие места</h2>
-  <div class="dest-grid dest-grid--2col">
+  <div class="dest-grid dest-grid--2col" itemscope itemtype="https://schema.org/ItemList">
     {% for s in siblings %}
-      {{ destCard(s) }}
+      {{ destCard(s, loop.index) }}
     {% endfor %}
   </div>
 </div>

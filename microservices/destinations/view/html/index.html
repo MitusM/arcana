@@ -10,6 +10,8 @@
     {% if canonical %}<link rel="canonical" href="{{ canonical }}" />{% endif %}
     <!-- BreadcrumbList schema -->
     {{ breadcrumb_schema | safe }}
+    <!-- Place schema (TouristAttraction/TouristDestination) -->
+    {{ place_schema | safe }}
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="{{ og_title | default(title) }}" />

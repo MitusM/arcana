@@ -133,6 +133,27 @@ function breadcrumbSchema(breadcrumb) {
   })}</script>`
 }
 
+// ---- Place schema (JSON-LD): TouristAttraction для объектов, TouristDestination для хабов ----
+function placeSchema(dest) {
+  const type = dest.level === 'attraction' ? 'TouristAttraction' : 'TouristDestination'
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': type,
+    name: dest.h1 || dest.title,
+    url: `${APP_URL}/destinations/${dest.path || dest.slug}`,
+  }
+  if (dest.description) schema.description = dest.description
+  if (dest.image) schema.image = dest.image
+  if (dest.lat && dest.lng) {
+    schema.geo = {
+      '@type': 'GeoCoordinates',
+      latitude: dest.lat,
+      longitude: dest.lng,
+    }
+  }
+  return `<script type="application/ld+json">${JSON.stringify(schema)}</script>`
+}
+
 // ---- Нормализовать ручные блоки перелинковки поля links ----
 // Структура поля: { где_жить: [{slug|url, title}], тур: [...], полезное: [...] }
 // На выходе плоский список {url, title} (сгруппированы заголовком в шаблоне не требуется).
@@ -479,6 +500,16 @@ const endpoints = async (app) => {
         slug: dest.slug,
         breadcrumb,
         breadcrumb_schema: breadcrumbSchema(breadcrumb),
+        place_schema: placeSchema({
+          level: dest.level,
+          h1: dest.h1 || dest.title,
+          title: dest.title,
+          path: slugs.join('/'),
+          description: dest.description || '',
+          image: dest.image || '',
+          lat: destLat,
+          lng: destLng,
+        }),
         level: dest.level,
         content: dest.content && dest.content.html ? dest.content.html : (dest.content || ''),
         children,

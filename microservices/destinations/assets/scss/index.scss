@@ -99,6 +99,17 @@ h2.dest-h2 {
   }
 }
 
+// Обёртка элемента ItemList (микроразметка «Что посмотреть»/«Похожие места»):
+// занимает ячейку grid, карточка внутри растягивается на всю ширину/высоту.
+.dest-grid-item {
+  display: flex;
+  min-width: 0;
+  .dest-card {
+    width: 100%;
+    flex: 1;
+  }
+}
+
 .dest-card {
   border: 1px solid #e5e7eb;
   border-radius: 12px;
@@ -134,6 +145,7 @@ h2.dest-h2 {
   .t {
     font-weight: 600;
     font-size: 1.05rem;
+    margin: 0;
   }
   .lv {
     text-transform: uppercase;
