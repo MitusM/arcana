@@ -23,7 +23,7 @@ const TYPE_SVG = {
   cave: '<svg viewBox="0 0 15 15" width="38" height="38"><path d="M1 12c0-2 2-4 6.5-4S14 10 14 12M3 9V6h9v3" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
   river: '<svg viewBox="0 0 15 15" width="38" height="38"><path d="M1 3c3 3 5-2 8 0 2 1 4 0 5-1M1 8c3 2 5-2 8 0 2 2 4 0 5-1M1 13c3 1 5-2 8 0 2 1 4 0 5-1" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round"/></svg>',
   valley: '<svg viewBox="0 0 15 15" width="38" height="38"><path d="M1 3c2 4 3 0 6 6 2-5 4 0 7-6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  beach: '<svg viewBox="0 0 15 15" width="38" height="38"><path d="M1 11c1-1 3-2 6.5-2S14 10 14 11H1z" fill="#fff"/><path d="M3 11V8h9v3" fill="none" stroke="#fff" stroke-width="1.2"/></svg>',
+  beach: '<svg viewBox="0 0 14 14" width="38" height="38"><path d="M5.552.827a.8.8 0 1 0-1.504.547l.103.28C1.758 3.071.728 5.224 1.06 8.116a.25.25 0 0 0 .373.187c1.397-.814 3.109-1.591 5.136-2.33 2.026-.74 3.834-1.247 5.423-1.522a.25.25 0 0 0 .166-.384C10.56 1.64 8.392.654 5.654 1.107l-.102-.28z" fill="#fff"/><path d="M7.502 10.523L6.285 7.18 7.6 6.701l1.334 3.665c.954-.014 1.96.16 3.066.634a2 2 0 0 1-2 2H4a1 1 0 0 1-1-1c.507-.169 1-.352 1.486-.533 1.014-.377 1.997-.743 3.016-.944z" fill="#fff"/></svg>',
   island: '<svg viewBox="0 0 15 15" width="38" height="38"><ellipse cx="7.5" cy="10" rx="6" ry="3" fill="#fff"/><path d="M7.5 10L5 6h5z" fill="#fff"/></svg>',
   park: '<svg viewBox="0 0 15 15" width="38" height="38"><path d="M7.5 2L4 8h2l-.5 5h4l-.5-5h2z" fill="#fff"/></svg>',
   reserve: '<svg viewBox="0 0 15 15" width="38" height="38"><path d="M7 3l-3 5h2l-1 5h6l-1-5h2z" fill="#fff"/></svg>',

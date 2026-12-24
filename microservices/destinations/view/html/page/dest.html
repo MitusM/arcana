@@ -115,7 +115,7 @@
 {# ---------- Подместа / достопримечательности (для хабов) ---------- #}
 {% if children and children.length %}
 <h2 class="dest-h2">{% if level == 'country' %}Направления{% elif level == 'region' %}Места и достопримечательности{% else %}Что посмотреть{% endif %}</h2>
-<div class="dest-grid">
+<div class="dest-grid dest-grid--2col">
   {% for child in children %}
     {{ destCard(child) }}
   {% endfor %}
@@ -126,7 +126,7 @@
 {% if siblings and siblings.length %}
 <div class="dest-links">
   <h2 class="dest-h2">Похожие места</h2>
-  <div class="dest-grid">
+  <div class="dest-grid dest-grid--2col">
     {% for s in siblings %}
       {{ destCard(s) }}
     {% endfor %}

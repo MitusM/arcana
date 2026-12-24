@@ -89,6 +89,16 @@ h2.dest-h2 {
   gap: 16px;
 }
 
+// Блоки «Что посмотреть» и «Похожие места» на странице места/достопримечательности
+// (dest.html: children, siblings) — карточки строго по две в ряд.
+.dest-grid--2col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  // На узких экранах — одна колонка, карточки не мельчат
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
 .dest-card {
   border: 1px solid #e5e7eb;
   border-radius: 12px;
