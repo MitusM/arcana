@@ -432,6 +432,15 @@ const endpoints = async (app) => {
           })
       }
 
+      // «Топ-места» не должны пересекаться с «Места и достопримечательности» (children):
+      // прямые дети с высоким priority попадают в оба блока → дубли ссылок на странице
+      // (SEO: Google схлопывает повторные анкоры, вес размывается). Оставляем в топ-местах
+      // только то, чего нет в списке детей (глубокие места из поддерева).
+      if (topPlaces.length && children.length) {
+        const childUrls = new Set(children.map((c) => c.url))
+        topPlaces = topPlaces.filter((t) => !childUrls.has(t.url))
+      }
+
       // «Похожие места»: сначала по типу (если есть), затем fallback на братьев по дереву.
       const destType = await db.getDestType(dest['@rid'])
       let sims = []
