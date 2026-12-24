@@ -15,8 +15,13 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="{{ og_title | default(title) }}" />
-    {% if og_description %}<meta property="og:description" content="{{ og_description }}" />{% endif %}
-    {% if image %}<meta property="og:image" content="{{ image }}" />{% endif %}
+    {% set ogd = og_description | default(description) %}{% if ogd %}<meta property="og:description" content="{{ ogd }}" />{% endif %}
+    {% if og_image %}<meta property="og:image" content="{{ og_image }}" />{% endif %}
+    {% if canonical %}<meta property="og:url" content="{{ canonical }}" />{% endif %}
+    <meta property="og:site_name" content="frt.su" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {% if og_image %}<meta name="twitter:image" content="{{ og_image }}" />{% endif %}
     {# Fraunces — заголовочный serif для hero-заголовков (из прототипа wander-russia.html) #}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

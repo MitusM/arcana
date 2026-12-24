@@ -133,17 +133,23 @@ function breadcrumbSchema(breadcrumb) {
   })}</script>`
 }
 
+// ---- Абсолютный URL (для OG/JSON-LD): относительный путь → APP_URL + path ----
+function absUrl(p) {
+  if (!p) return ''
+  return /^https?:\/\//i.test(p) ? p : `${APP_URL}${p.startsWith('/') ? '' : '/'}${p}`
+}
+
 // ---- Place schema (JSON-LD): TouristAttraction для объектов, TouristDestination для хабов ----
 function placeSchema(dest) {
   const type = dest.level === 'attraction' ? 'TouristAttraction' : 'TouristDestination'
   const schema = {
     '@context': 'https://schema.org',
     '@type': type,
-    name: dest.h1 || dest.title,
+    name: dest.title || dest.h1 || '',
     url: `${APP_URL}/destinations/${dest.path || dest.slug}`,
   }
   if (dest.description) schema.description = dest.description
-  if (dest.image) schema.image = dest.image
+  if (dest.image) schema.image = absUrl(dest.image)
   if (dest.lat && dest.lng) {
     schema.geo = {
       '@type': 'GeoCoordinates',
@@ -209,6 +215,8 @@ const endpoints = async (app) => {
         h1: 'Куда поехать',
         description: 'Каталог направлений путешествий: страны, регионы, места и достопримечательности.',
         page: './page/root.html',
+        canonical: `${APP_URL}/destinations/`,
+        og_image: absUrl(entry.image || ''),
         breadcrumb: crumbs,
         breadcrumb_schema: breadcrumbSchema(crumbs),
         countries,
@@ -339,6 +347,8 @@ const endpoints = async (app) => {
           description: typeMatch.description || '',
           image: parentDest.image || '',
           page: './page/category.html',
+          canonical: `${APP_URL}/destinations/${slugs.join('/')}`,
+          og_image: absUrl(parentDest.image || ''),
           breadcrumb,
           breadcrumb_schema: breadcrumbSchema(breadcrumb),
           type: typeMatch,
@@ -498,6 +508,8 @@ const endpoints = async (app) => {
         image: dest.image || '',
         page: './page/dest.html',
         slug: dest.slug,
+        canonical: `${APP_URL}/destinations/${slugs.join('/')}`,
+        og_image: absUrl(dest.image || ''),
         breadcrumb,
         breadcrumb_schema: breadcrumbSchema(breadcrumb),
         place_schema: placeSchema({
