@@ -19,7 +19,11 @@
 <div class="dest-grid-item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
 <meta itemprop="position" content="{{ li }}" />
 {% endif %}
-<a class="dest-card" href="{{ c.url }}"{% if li %} itemprop="item" itemscope itemtype="https://schema.org/Thing"{% endif %}>
+{# Конкретный тип для карусели Google: достопримечательности → TouristAttraction,
+   хабы/места → TouristDestination (вместо абстрактного Thing) #}
+{% set itemType = 'https://schema.org/TouristDestination' %}
+{% if c.level == 'attraction' %}{% set itemType = 'https://schema.org/TouristAttraction' %}{% endif %}
+<a class="dest-card" href="{{ c.url }}"{% if li %} itemprop="item" itemscope itemtype="{{ itemType }}"{% endif %}>
   {% if c.image %}
   <div class="dc-media"><img class="dc-img" src="{{ c.image }}" alt="{{ c.cardTitle }}" loading="lazy"{% if li %} itemprop="image"{% endif %} /></div>
   {% endif %}
