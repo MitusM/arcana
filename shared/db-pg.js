@@ -43,9 +43,14 @@ class PgDB {
       if (!keys.length) return [sql, []]
 
       // Строим карту :name → значение, заменяем на $N
+      // ⚠ 2026-12-25: старый regex /:([a-zA-Z_][a-zA-Z0-9_]*)/g НЕ матчил
+      //   `=: param` (двоеточие перед ПРОБЕЛОМ) — SQL уходил с битым `=:`,
+      //   ArcadeDB молча возвращал null (users:user:get по username/_id).
+      //   Новый: ':' + возможные пробелы + имя, с защитой от `err::` и
+      //   букв/цифр/подчёркиваний перед ':'.
       const values = []
       const used = new Set()
-      const result = sql.replace(/:([a-zA-Z_][a-zA-Z0-9_]*)/g, (match, key) => {
+      const result = sql.replace(/(?<![A-Za-z0-9_:])[:][ \t]*([a-zA-Z_][a-zA-Z0-9_]*)/g, (match, key) => {
         if (key in named) {
           if (!used.has(key)) {
             used.add(key)
