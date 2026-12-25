@@ -116,7 +116,7 @@
 {# ---------- Топ-места: прямые ссылки на цели через уровни (этап 4) ---------- #}
 {% if top_places and top_places.length %}
 <h2 class="dest-h2">Топ-места</h2>
-<div class="dest-grid">
+<div class="dest-grid dest-grid--2col">
   {% for tp in top_places %}
     {{ destCard(tp) }}
   {% endfor %}

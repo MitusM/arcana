@@ -10,7 +10,7 @@
 
 {% if countries and countries.length %}
 <h2 class="dest-h2">Направления</h2>
-<div class="dest-grid">
+<div class="dest-grid dest-grid--countries">
   {% for c in countries %}
   <a class="dest-card" href="{{ c.url }}">
     {% if c.image %}
