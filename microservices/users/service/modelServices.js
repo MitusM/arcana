@@ -114,12 +114,17 @@ class UserModel extends PDO {
     try {
       let select = // , hashedPassword, salt,
         'SELECT @rid as rid, _id, username, email, block, group, created, quota FROM User WHERE '
-      if (typeof user === 'Object') {
+      // принимаем строку (rid или username) или объект {rid|username}
+      const key = typeof user === 'string' ? user : (user && (user.username || user.rid))
+      if (key && /^#\d+:\d+$/.test(key)) {
+        // по RID — инлайн (как раньше)
+        return this.queryRid(select + '@rid = ' + key)
+      } else if (key) {
+        // по username — параметризованный запрос (чинит баг: раньше
+        // typeof user === 'Object' никогда не срабатывал, ветка была мёртвой)
         return this.queryOne(select + 'username =: username ', {
-          params: { username: user },
+          params: { username: key },
         })
-      } else if (typeof user === 'string') {
-        return this.queryRid(select + '@rid = ' + user)
       }
     } catch (err) {
       console.log('⚡ err::', err)
