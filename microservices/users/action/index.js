@@ -1,4 +1,17 @@
 const action = async (app) => {
+  // Безопасные поля юзера для отдачи наружу (никогда hashedPassword/salt)
+  const sanitize = (u) => u && {
+    rid: String(u['@rid']),
+    _id: u._id,
+    username: u.username,
+    email: u.email,
+    block: u.block,
+    group: u.group,
+    created: u.created,
+    quota: u.quota,
+    authVersion: Number(u.authVersion ?? 0),
+  }
+
   app.action("user:auth", async (meta, res) => {
     try {
       const client = await app.options.db;
@@ -8,11 +21,35 @@ const action = async (app) => {
       });
 
       res.json({
-        user: auth,
+        user: auth === null || auth === false ? auth : sanitize(auth),
       });
     } catch (err) {
       console.log("⚡ err::user:auth", err);
-      process.exit(err);
+      res.json({ user: false });
+    }
+  });
+
+  /** Смена пароля (только для auth-МС): bcrypt-хеш + authVersion+1 → старые JWT мертвы */
+  app.action("user:update-password", async (meta, res) => {
+    try {
+      const client = await app.options.db;
+      const user = await client.updatePassword(meta._id, meta.hashedPassword);
+      res.json({ user: sanitize(user) });
+    } catch (err) {
+      console.log("⚡ err::user:update-password", err);
+      res.json({ user: null });
+    }
+  });
+
+  /** Подтверждение email (только для auth-МС) */
+  app.action("user:set-email-verified", async (meta, res) => {
+    try {
+      const client = await app.options.db;
+      const user = await client.setEmailVerified(meta._id);
+      res.json({ user: sanitize(user) });
+    } catch (err) {
+      console.log("⚡ err::user:set-email-verified", err);
+      res.json({ user: null });
     }
   });
 
@@ -35,7 +72,7 @@ const action = async (app) => {
       const client = await app.options.db;
       // ВАЖНО: @rid нельзя алиасить как `rid` — через queryRid/queryOne (.one()) алиас
       // сериализуется в строку "null". Используем @rid напрямую (приходит строкой '#cluster:pos').
-      const ridField = meta.fields ? ['@rid', ...meta.fields.filter((f) => f !== '@rid')].join(', ') : '@rid, _id, username, email, block, group, created, quota';
+      const ridField = meta.fields ? ['@rid', ...meta.fields.filter((f) => f !== '@rid')].join(', ') : '@rid, _id, username, email, block, group, created, quota, authVersion';
       const select = `SELECT ${ridField} FROM User WHERE `;
       let user;
 
@@ -46,6 +83,11 @@ const action = async (app) => {
         // по логину (username уникален)
         user = await client.queryOne(select + 'username =: username', {
           params: { username: meta.username },
+        });
+      } else if (meta.email) {
+        // по email (для password-reset)
+        user = await client.queryOne(select + 'email =: email', {
+          params: { email: meta.email },
         });
       } else if (meta._id) {
         // по стабильному _id

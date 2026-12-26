@@ -43,6 +43,18 @@ const action = (app) => {
         auth: meta.auth,
         user: meta.user,
       })
+      // JWT-cookie (26.12.2026): если auth-МС вернул accessToken при логине —
+      // ставим httpOnly куку arcana_token (её читают МС через shared/auth.js)
+      if (meta.accessToken) {
+        const maxAge = 7 * 24 * 60 * 60 // 7d, совпадает с JWT_EXPIRATION
+        res.setHeader(
+          'Set-Cookie',
+          `arcana_token=${encodeURIComponent(meta.accessToken)}; HttpOnly; Path=/; Max-Age=${maxAge}`,
+        )
+      }
+      // Клиенту — то, что ждёт login.js: { status: 200, location } для редиректа
+      const location = (meta.location && meta.location.location) || '/'
+      res.json({ status: 200, location })
     } catch (err) {
       console.error('⚡ gateway:session ERR', err)
       return err
@@ -52,6 +64,8 @@ const action = (app) => {
   app.action('gateway:session-destroy', async (meta, res) => {
     try {
       redisStore.destroy(meta.sid)
+      // сбрасываем JWT-cookie
+      res.setHeader('Set-Cookie', 'arcana_token=; HttpOnly; Path=/; Max-Age=0')
       const location = meta && meta.location ? meta.location : '/'
       res
         .writeHead(302, {

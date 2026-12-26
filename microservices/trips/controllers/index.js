@@ -30,8 +30,8 @@ const endpoints = async (app) => {
     }
   }
 
-  //  текущий юзер из сессии: {username, _id, group, rid, ...}
-  const me = (req) => req.session.user || null
+  //  текущий юзер из JWT (req.auth ставит middleware /trips(.*)): {username, _id, group, rid, ...}
+  const me = (req) => (req.auth && req.auth.user) || null
 
   //  роль текущего юзера в трипе: 'owner' | 'member' | 'guest' | null
   const roleOf = async (trip, req) => {

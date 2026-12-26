@@ -1,12 +1,11 @@
 // === === === === === === === === === === === ===
 // csrf.js — единый CSRF/auth-хелпер для upload-МС uploads
 //
-// uploads видит ТУ ЖЕ Redis-сессию админа, что и gateway (одинаковый
-// SESSION_SECRET + RedisStore, cookie 'sid'). req.session.auth===true — признак
-// залогиненного пользователя (как на gateway). req.session.csrfSecret —
-// CSRF-токен, который gateway выдал при рендере admin-страницы и который
-// клиент шлёт обратно на upload.
+// Авторизация — JWT (shared/auth.js): Bearer-заголовок или cookie arcana_token.
+// CSRF — прежний: req.session.csrfSecret (сессия Redis, gateway).
 // === === === === === === === === === === === ===
+
+import { getAuth } from '../../../shared/auth.js'
 
 /** Проверить CSRF-токен против сессионного. JSON: body.csrf; multipart: body.fields.csrf */
 export function csrfOk(body, req) {
@@ -16,9 +15,11 @@ export function csrfOk(body, req) {
   return typeof token === 'string' && token === req.session.csrfSecret
 }
 
-/** Middleware: пропустить только при залогиненной сессии (auth===true), иначе 401. */
+/** Middleware: пропустить только при валидном JWT (auth), иначе 401. */
 export async function authGuard(req, res, next) {
-  if (req && req.session && req.session.auth === true) {
+  const auth = await getAuth(req, res.app.ask.bind(res.app))
+  if (auth) {
+    req.auth = auth
     return next()
   }
   const r = res

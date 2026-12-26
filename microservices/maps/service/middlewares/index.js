@@ -6,7 +6,9 @@
  * ***** ***** ***** ***** ***** ***** ***** */
 'use strict'
 
-// публичные пути — их не режем по session.auth
+import { getAuth } from '../../../../shared/auth.js'
+
+// публичные пути — их не режем по auth
 // ВАЖНО: /maps/og НЕ публичный — HTTP-вариант рендера OG доступен только
 // авторизованным (а фактически ходит через RPC maps:og по шине, HTTP-роут
 // удалён). Серверный рендер (headless Chromium, ~6-28с) — тупящая мишень для
@@ -49,7 +51,8 @@ const middlewares = (app) => {
     if (isPublic) {
       return next()
     }
-    if (!req.session.auth) {
+    req.auth = await getAuth(req, res.app.ask.bind(res.app))
+    if (!req.auth) {
       res.status(401).json({ error: 'unauthorized' })
     } else {
       next()

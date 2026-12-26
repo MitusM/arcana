@@ -7,6 +7,8 @@
  * ***** ***** ***** ***** ***** ***** ***** */
 'use strict'
 
+import { getAuth } from '../../../../shared/auth.js'
+
 // Публичные пути просмотра (SEO-страницы). /article/admin/* — НЕ публичный.
 function isPublicPath(path) {
   if (!path) return false
@@ -23,9 +25,10 @@ const middlewares = (app) => {
       return next()
     }
 
-    // /article/admin/* без сессии: отдать форму авторизации (как в destinations),
+    req.auth = await getAuth(req, res.app.ask.bind(res.app))
+    // /article/admin/* без авторизации: отдать форму логина (как в destinations),
     // а не голый JSON.
-    if (!req.session.auth) {
+    if (!req.auth) {
       try {
         const redirect = await res.app.ask('auth', {
           server: {

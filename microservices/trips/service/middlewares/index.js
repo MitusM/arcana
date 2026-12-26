@@ -6,6 +6,8 @@
  * ***** ***** ***** ***** ***** ***** ***** */
 'use strict'
 
+import { getAuth } from '../../../../shared/auth.js'
+
 const middlewares = (app) => {
   app.all(['/trips(.*)'], async (req, res, next) => {
     const path = req.path || (req.url || '').split('?')[0]
@@ -17,7 +19,8 @@ const middlewares = (app) => {
       path.startsWith('/trips/map') || /^\/trips\/[^/]+\/og-image$/.test(path)
     if (isPublicPath) return next()
 
-    if (!req.session.auth) {
+    req.auth = await getAuth(req, res.app.ask.bind(res.app))
+    if (!req.auth) {
       // Запрос ждёт JSON (API) — вернём 401 JSON
       const accepts = (req.headers['accept'] || '').toLowerCase()
       if (accepts.includes('application/json') || accepts.includes('*/*')) {

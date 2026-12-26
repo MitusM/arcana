@@ -1,7 +1,8 @@
 // === === === === === === === === === === === ===
 // Authorization
 // === === === === === === === === === === === ===
-// import crypto from 'crypto'
+import bcrypt from 'bcryptjs'
+
 let crypto;
 try {
     crypto = await import('crypto');
@@ -35,6 +36,17 @@ class Authorization {
     hashPassword(password, salt) {
         this.salt = (salt) || crypto.randomBytes(32).toString('hex')
         return crypto.createHmac('sha256', this.salt).update(password).digest('hex')
+    }
+
+    /**
+     * bcrypt (новые пароли, 26.12.2026). bcryptjs — без нативной сборки.
+     */
+    bcryptHash(password) {
+        return bcrypt.hash(password, Number(process.env.BCRYPT_ROUNDS || 10))
+    }
+
+    bcryptCompare(password, hash) {
+        return bcrypt.compare(password, hash)
     }
 
     /**

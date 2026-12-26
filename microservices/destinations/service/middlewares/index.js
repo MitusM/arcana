@@ -7,6 +7,8 @@
  * ***** ***** ***** ***** ***** ***** ***** */
 'use strict'
 
+import { getAuth } from '../../../../shared/auth.js'
+
 // Публичные пути просмотра (SEO-страницы). ВАЖНО: /destinations/admin/* — защищён.
 function isPublicPath(path) {
   if (!path) return false
@@ -22,9 +24,10 @@ const middlewares = (app) => {
     if (isPublicPath(path)) {
       return next()
     }
-    // /destinations/admin/* при отсутствии сессии: отдать форму авторизации (как в users),
+    req.auth = await getAuth(req, res.app.ask.bind(res.app))
+    // /destinations/admin/* при отсутствии авторизации: отдать форму авторизации (как в users),
     // а не голый JSON {"error":"unauthorized"}
-    if (!req.session.auth) {
+    if (!req.auth) {
       try {
         const redirect = await res.app.ask('auth', {
           server: {
@@ -48,7 +51,7 @@ const middlewares = (app) => {
       }
     }
     // Авторизован. Админка destinations доступна только группе 'admin'.
-    if ((req.session.user && req.session.user.group) !== 'admin') {
+    if ((req.auth.user && req.auth.user.group) !== 'admin') {
       return res.status(403).json({ error: 'forbidden: admin only' })
     }
     next()

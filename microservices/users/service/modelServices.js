@@ -70,30 +70,37 @@ class UserModel extends PDO {
   }
 
   //username, password
+  // bcrypt (новые) / HMAC-SHA256 (легаси) + rehash-on-login (26.12.2026)
   async getLogin(obj) {
     try {
-      return await this.queryOne('SELECT FROM User WHERE username= :username', {
+      const user = await this.queryOne('SELECT FROM User WHERE username =: username', {
         params: {
           username: obj.username,
         },
-      }).then((user) => {
-        if (!user) {
-          // if the user does not exist | если пользователя не существует
-          return null
-        } else {
-          // If the login matched (the user exists) | если совпал логин (пользователь существует)
-          let salt = new Authorization().hashPassword(obj.password, user.salt)
-          if (user.hashedPassword === salt && user.block === false) {
-            // если совпал логин, и совпадают пароли
-            return user
-          } else {
-            // если совпал логин, но не совпадают пароли
-            return false
-          }
-        }
       })
+      // if the user does not exist | если пользователя не существует
+      if (!user) return null
+      // заблокированный аккаунт — как неверные креды
+      if (user.block === true) return false
+      const hash = user.hashedPassword
+      if (typeof hash === 'string' && hash.startsWith('$2')) {
+        // bcrypt (новые пароли)
+        const ok = await new Authorization().bcryptCompare(obj.password, hash)
+        return ok ? user : false
+      }
+      // легаси HMAC-SHA256: проверить, при успехе перехешировать на bcrypt
+      const legacy = new Authorization().hashPassword(obj.password, user.salt)
+      if (legacy !== hash) return false
+      const rehashed = await new Authorization().bcryptHash(obj.password)
+      await this.command(
+        'UPDATE User SET hashedPassword =:hashedPassword WHERE @rid = ' + String(user['@rid']),
+        { params: { hashedPassword: rehashed } },
+      )
+      console.log('[users] rehash-on-login для', obj.username)
+      return user
     } catch (err) {
       console.log('⚡ err::getLogin', err)
+      return false
     }
   }
 
@@ -113,12 +120,17 @@ class UserModel extends PDO {
   async getUser(user) {
     try {
       let select = // , hashedPassword, salt,
-        'SELECT @rid as rid, _id, username, email, block, group, created, quota FROM User WHERE '
-      // принимаем строку (rid или username) или объект {rid|username}
-      const key = typeof user === 'string' ? user : (user && (user.username || user.rid))
+        'SELECT @rid as rid, _id, username, email, block, group, created, quota, authVersion FROM User WHERE '
+      // принимаем строку (rid или username) или объект {rid|username|_id}
+      const key = typeof user === 'string' ? user : (user && (user.username || user.rid || user._id))
       if (key && /^#\d+:\d+$/.test(key)) {
         // по RID — инлайн (как раньше)
         return this.queryRid(select + '@rid = ' + key)
+      } else if (key && user && user._id && !user.username && !user.rid) {
+        // по стабильному _id — параметризованный
+        return this.queryOne(select + '_id =: id ', {
+          params: { id: key },
+        })
       } else if (key) {
         // по username — параметризованный запрос (чинит баг: раньше
         // typeof user === 'Object' никогда не срабатывал, ветка была мёртвой)
@@ -129,6 +141,42 @@ class UserModel extends PDO {
     } catch (err) {
       console.log('⚡ err::', err)
       return err
+    }
+  }
+
+  /** Смена пароля + инвалидация всех токенов (authVersion+1) */
+  async updatePassword(_id, hashedPassword) {
+    try {
+      const current = await this.queryOne('SELECT @rid, _id, authVersion FROM User WHERE _id =: id ', {
+        params: { id: _id },
+      })
+      if (!current) return null
+      const nextVersion = (current.authVersion ?? 0) + 1
+      await this.command(
+        'UPDATE User SET hashedPassword =:hashedPassword, authVersion =:authVersion WHERE @rid = ' + String(current['@rid']),
+        { params: { hashedPassword, authVersion: nextVersion } },
+      )
+      return this.getUser({ rid: String(current['@rid']) })
+    } catch (err) {
+      console.log('⚡ err::updatePassword', err)
+      return null
+    }
+  }
+
+  /** Подтверждение email */
+  async setEmailVerified(_id) {
+    try {
+      const current = await this.queryOne('SELECT @rid, _id FROM User WHERE _id =: id ', {
+        params: { id: _id },
+      })
+      if (!current) return null
+      await this.command(
+        'UPDATE User SET emailVerified = true WHERE @rid = ' + String(current['@rid']),
+      )
+      return this.getUser({ rid: String(current['@rid']) })
+    } catch (err) {
+      console.log('⚡ err::setEmailVerified', err)
+      return null
     }
   }
 

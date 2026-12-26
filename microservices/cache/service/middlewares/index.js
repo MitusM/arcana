@@ -5,9 +5,12 @@
  * ***** ***** ***** ***** ***** ***** ***** */
 'use strict'
 
+import { getAuth } from '../../../../shared/auth.js'
+
 const middlewares = (app) => {
   app.all(['/cache/:endpoint'], async (req, res, next) => {
-    if (!req.session.auth) {
+    req.auth = await getAuth(req, res.app.ask.bind(res.app))
+    if (!req.auth) {
       const redirect = await res.app.ask('auth', {
         server: {
           action: 'aut:redirect',
