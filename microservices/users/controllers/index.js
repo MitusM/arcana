@@ -319,7 +319,7 @@ const endpoints = async (app) => {
 
         res.status(200).json({ status: 200, ...obj })
       } else {
-        // no CSRF protection
+        res.status(403).json({ status: 403, message: 'Forbidden' })
       }
     } catch (err) {
       console.log('⚡ err::page', err)
@@ -342,7 +342,7 @@ const endpoints = async (app) => {
           errorHandler(res, 'User not rid') // User not found
         }
       } else {
-        // no CSRF protection
+        res.status(403).json({ status: 403, message: 'Forbidden' })
       }
     } catch (err) {
       errorHandler(res, err)
@@ -481,7 +481,7 @@ const endpoints = async (app) => {
         res.status(200).json({ status: 201, html: response.html, id: user._id })
         // <-------------------
       } else {
-        // crf token is no
+        res.status(403).json({ status: 403, message: 'Forbidden' })
       }
     } catch (err) {
       console.log('⚡ err::create', err)
@@ -575,7 +575,13 @@ const endpoints = async (app) => {
           }
 
           let obj = await arrToObject(arr)
-          let userUpdated = await db.update(set.toString(), rid, obj)
+          let userUpdated
+          if (set.length === 0) {
+            // Ничего не меняется — битый SQL 'SET  WHERE' не строим, сразу успех
+            userUpdated = { count: 1 }
+          } else {
+            userUpdated = await db.update(set.toString(), rid, obj)
+          }
           // FIXME: Убрать hashPassword, salt
           let newUser = extend(user, obj)
 
@@ -598,10 +604,14 @@ const endpoints = async (app) => {
               user: obj,
               attr: newUser,
             })
+          } else {
+            errorHandler(res, 'No update')
           }
         } else {
           errorHandler(res, 'No rid')
         }
+      } else {
+        res.status(403).json({ status: 403, message: 'Forbidden' })
       }
     } catch (err) {
       errorHandler(res, err)
@@ -647,7 +657,7 @@ const endpoints = async (app) => {
           errorHandler(res, 'No rid found')
         }
       } else {
-        // no CSRF protection
+        res.status(403).json({ status: 403, message: 'Forbidden' })
       }
     } catch (err) {
       errorHandler(res, err)
@@ -686,7 +696,11 @@ const endpoints = async (app) => {
           } else {
             errorHandler(res, 'No User delete')
           }
+        } else {
+          errorHandler(res, 'No rid')
         }
+      } else {
+        res.status(403).json({ status: 403, message: 'Forbidden' })
       }
     } catch (err) {
       errorHandler(res, err)

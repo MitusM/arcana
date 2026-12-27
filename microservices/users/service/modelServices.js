@@ -201,18 +201,18 @@ class UserModel extends PDO {
   }
 
   update(set, rid, obj) {
-    return this.insert(
-      'UPDATE User SET ' + set + ' UPSERT WHERE @rid =' + rid,
+    return this.db.commandResult(
+      'UPDATE User SET ' + set + ' WHERE @rid =' + rid,
       { params: { ...obj } },
     )
   }
 
   async deleteUser(rid) {
     try {
-      return await this.command('DELETE VERTEX User WHERE @rid = $1', [rid])
+      return await this.db.commandResult('DELETE FROM User WHERE @rid = $1', [rid])
     } catch (err) {
       console.log('⚡ err::deleteUser => ', err)
-      return err
+      return { count: 0, error: err }
     }
   }
 
@@ -243,17 +243,25 @@ class UserModel extends PDO {
     return this.queryOne('SELECT * FROM Settings WHERE microservice="users"')
   }
 
-  /** Сохранить настройки МС users (UPSERT по полю microservice). */
+  /** Сохранить настройки МС users (UPDATE или INSERT по полю microservice). */
   async setSettings(obj) {
     try {
-      const res = await this.db.pool.query(
-        'UPDATE Settings SET settings=:settings, microservice="users", created=sysdate() UPSERT WHERE microservice="users"',
+      const existing = await this.db.queryOne(
+        'SELECT @rid FROM Settings WHERE microservice = "users"',
+      )
+      if (existing) {
+        return await this.db.commandResult(
+          'UPDATE Settings SET settings =:settings, created = sysdate() WHERE microservice = "users"',
+          { params: { settings: obj } },
+        )
+      }
+      return await this.db.commandResult(
+        'INSERT INTO Settings SET settings =:settings, microservice = "users", created = sysdate()',
         { params: { settings: obj } },
       )
-      return res.rows[0] || null
     } catch (err) {
       console.log('⚡ err::Model.setSettings', err)
-      return null
+      return { count: 0, error: err }
     }
   }
 }

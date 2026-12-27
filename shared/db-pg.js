@@ -86,6 +86,13 @@ class PgDB {
     return res.rows
   }
 
+  /** Команда с результатом { count, rows } — для UPDATE/DELETE, где контроллеры ждут .count */
+  async commandResult(sql, params) {
+    const [query, vals] = this._resolveParams(sql, params)
+    const res = await this.pool.query(query, vals)
+    return { count: res.rowCount ?? res.rows.length ?? 0, rows: res.rows }
+  }
+
   /** Создать ребро (аналог session.create('EDGE', cls).from(f).to(t)) */
   async createEdge(edgeClass, fromRid, toRid) {
     const res = await this.pool.query(
