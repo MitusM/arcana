@@ -8,14 +8,10 @@
 import { getAuth } from '../../../../shared/auth.js'
 
 const middlewares = (app) => {
+  // Админка users: /users/admin/* — только для авторизованных с группой admin.
+  // /users/* (публичная часть) пока не имеет эндпоинтов и будет разрабатываться отдельно.
   app.all(
-    [
-      '/users/',
-      '/users/id-:id?.html',
-      '/users/:page?-:number?.html',
-      '/users/info-:id',
-      '/users/create',
-    ],
+    ['/users/admin(.*)'],
     async (req, res, next) => {
       req.auth = await getAuth(req, res.app.ask.bind(res.app))
       if (!req.auth) {
@@ -28,6 +24,9 @@ const middlewares = (app) => {
           },
         })
         res.end(redirect.response)
+      } else if (req.auth.user && req.auth.user.group !== 'admin') {
+        // авторизован, но не админ — доступ запрещён
+        res.status(403).end('Forbidden')
       } else {
         next()
       }

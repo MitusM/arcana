@@ -95,7 +95,7 @@ import preloader from 'preloader-js'
         preloader.show()
         if (user)
           axios
-            .put('/users/update', {
+            .put('/users/admin/update', {
               username: user,
               email: emailUpdated,
               password: password.value,
@@ -145,7 +145,7 @@ import preloader from 'preloader-js'
       if (user !== '' && pass !== '') {
         preloader.show()
         axios
-          .put('/users/create', {
+          .put('/users/admin/create', {
             username: user,
             email: email.value,
             password: pass,
@@ -203,7 +203,7 @@ import preloader from 'preloader-js'
       dialog.header('Удалить пользователя').show((bool) => {
         if (bool === 'true') {
           axios
-            .put('/users/delete/' + id, { rid: rid, csrf: csrf })
+            .put('/users/admin/delete/' + id, { rid: rid, csrf: csrf })
             .then((res) => {
               preloader.hide()
               if (res.data.status === 201) {
@@ -234,7 +234,7 @@ import preloader from 'preloader-js'
       let s
       let data
       axios
-        .put('/users/' + page + '-' + user._id + '.html', {
+        .put('/users/admin/' + page + '-' + user._id + '.html', {
           rid: user.rid,
           lock: lock,
           csrf: csrf,
@@ -268,7 +268,7 @@ import preloader from 'preloader-js'
     /** Получаем с сервера данные пользователя */
     let getUser = (id, rid) => {
       return axios
-        .post('/users/' + id, { rid: rid, csrf: csrf })
+        .post('/users/admin/' + id, { rid: rid, csrf: csrf })
         .then((res) => {
           // TODO: Обработка данных пришедших с сервера, для исключения ошибок
           return res.data
@@ -364,7 +364,7 @@ import preloader from 'preloader-js'
     let addPage = async (num) => {
       preloader.show()
       axios
-        .post('/users/page-' + num, { rid: lastRid, csrf: csrf })
+        .post('/users/admin/page-' + num, { rid: lastRid, csrf: csrf })
         .then((res) => {
           preloader.hide()
           let data = res.data

@@ -32,7 +32,7 @@
       let quota = elementForm[1].value
       let cache = elementForm[2].checked
       axios
-        .put('/users/settings', {
+        .put('/users/admin/settings', {
           limit: limit,
           quota: quota,
           cache: cache,

@@ -64,7 +64,7 @@ const endpoints = async (app) => {
   const db = await app.options.db
 
   /**  */
-  app.get('/users/', async (req, res) => {
+  app.get('/users/admin/', async (req, res) => {
     try {
       let users
       let limit
@@ -161,7 +161,7 @@ const endpoints = async (app) => {
 
       res.status(200).end(page)
     } catch (err) {
-      console.log('⚡ err::/users/', err)
+      console.log('⚡ err::/users/admin/', err)
       return errorHandler(res, err)
     }
   })
@@ -169,7 +169,7 @@ const endpoints = async (app) => {
   /**
    * Настройки - Settings
    */
-  app.get('/users/settings(.*)', async (req, res) => {
+  app.get('/users/admin/settings(.*)', async (req, res) => {
     try {
       /**  */
       let settings
@@ -225,7 +225,7 @@ const endpoints = async (app) => {
   /*************************************
    *  * * * * * * POST * * * * * * *  *
    *************************************/
-  app.post('/users/page-:num', async (req, res) => {
+  app.post('/users/admin/page-:num', async (req, res) => {
     // TODO: num is not supported
     try {
       const num = req.params.num || 1
@@ -329,7 +329,7 @@ const endpoints = async (app) => {
 
   /** POST: We receive user data */
   // FIXME: id-:id Не везде срабатывает, если id-kGSY-eASsnxSR-Y897dLo
-  app.post('/users/:id', async (req, res) => {
+  app.post('/users/admin/:id', async (req, res) => {
     try {
       const body = req.body
       if (body.csrf === req.session.csrfSecret) {
@@ -353,7 +353,7 @@ const endpoints = async (app) => {
    * * * * * * * * PUT * * * * * * * * *
    *************************************/
 
-  app.put('/users/settings(.*)', async (req, res) => {
+  app.put('/users/admin/settings(.*)', async (req, res) => {
     try {
       const body = req.body
       if (body.csrf !== req.session.csrfSecret) {
@@ -394,7 +394,7 @@ const endpoints = async (app) => {
   })
 
   /** PUT User Create */
-  app.put('/users/create(.*)', async (req, res) => {
+  app.put('/users/admin/create(.*)', async (req, res) => {
     try {
       const body = req.body
       if (body.csrf === req.session.csrfSecret) {
@@ -519,7 +519,7 @@ const endpoints = async (app) => {
   // })
 
   /** @update */
-  app.put('/users/update', async (req, res) => {
+  app.put('/users/admin/update', async (req, res) => {
     try {
       const body = req.body
       if (body.csrf === req.session.csrfSecret) {
@@ -612,7 +612,7 @@ const endpoints = async (app) => {
    *  Блокируем или разблокируем пользователя
    * @note Block or unlock the user
    */
-  app.put('/users/(lock|unlock)-:id(.*)', async (req, res) => {
+  app.put('/users/admin/(lock|unlock)-:id(.*)', async (req, res) => {
     // TODO: lock unlock and id is not supported
     try {
       const body = req.body
@@ -657,7 +657,7 @@ const endpoints = async (app) => {
   /*************************************
    * * * * * * * DELETE * * * * * * * * *
    *************************************/
-  app.put('/users/delete/:id', async (req, res) => {
+  app.put('/users/admin/delete/:id', async (req, res) => {
     try {
       const body = req.body
       if (body.csrf === req.session.csrfSecret) {
