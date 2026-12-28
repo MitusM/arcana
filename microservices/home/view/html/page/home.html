@@ -50,12 +50,34 @@
 </section>
 {% endif %}
 
-{# ---------- ТОП-МЕСТА ---------- #}
-{% if top and top.length %}
+{# ---------- ПОПУЛЯРНЫЕ МЕСТА (хабы) ---------- #}
+{% if topPlaces and topPlaces.length %}
 <section class="home-section">
   <h2 class="dest-h2">Популярные места</h2>
   <div class="dest-grid dest-grid--2col">
-    {% for t in top %}
+    {% for t in topPlaces %}
+    <a class="dest-card" href="{{ t.url }}">
+      {% if t.image %}
+      <div class="dc-media"><img class="dc-img" src="{{ t.image }}" alt="{{ t.h1 or t.title }}" loading="lazy" /></div>
+      {% endif %}
+      <div class="dc-body">
+        <span class="lv">{{ t.level }}</span>
+        <h3 class="t">{{ t.h1 or t.title }}</h3>
+        {% if t.intro %}<span class="dc-content">{{ t.intro | safe }}</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="home-more"><a href="/destinations/">Все направления →</a></p>
+</section>
+{% endif %}
+
+{# ---------- ПОПУЛЯРНЫЕ ДОСТОПРИМЕЧАТЕЛЬНОСТИ ---------- #}
+{% if topAttractions and topAttractions.length %}
+<section class="home-section">
+  <h2 class="dest-h2">Популярные достопримечательности</h2>
+  <div class="dest-grid dest-grid--2col">
+    {% for t in topAttractions %}
     <a class="dest-card" href="{{ t.url }}">
       {% if t.image %}
       <div class="dc-media"><img class="dc-img" src="{{ t.image }}" alt="{{ t.h1 or t.title }}" loading="lazy" /></div>

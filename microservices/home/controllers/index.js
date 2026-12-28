@@ -88,12 +88,14 @@ const endpoints = async (app) => {
       const destData = (destResp && destResp.response) || {}
       const artData = (artResp && artResp.response) || {}
       const countries = destData.countries || []
-      const top = destData.top || []
+      const topPlaces = destData.topPlaces || []
+      const topAttractions = destData.topAttractions || []
       const types = destData.types || []
       const articles = artData.articles || []
+      const topAll = [...topPlaces, ...topAttractions]
 
-      // OG-картинка: лучшее фото из топа (или первое направление)
-      const ogImage = (top[0] && top[0].image) || (countries[0] && countries[0].image) || ''
+      // OG-картинка: лучшее фото из топа мест (или первое направление)
+      const ogImage = (topPlaces[0] && topPlaces[0].image) || (countries[0] && countries[0].image) || ''
 
       const crumbs = [{ name: 'Главная', url: '/', current: true }]
       const data = {
@@ -109,13 +111,14 @@ const endpoints = async (app) => {
         og_image: ogImage,
         breadcrumb: crumbs,
         breadcrumb_schema: breadcrumbSchema(crumbs),
-        home_schema: webSiteSchema() + itemListSchema(top.map((t) => ({
+        home_schema: webSiteSchema() + itemListSchema(topAll.map((t) => ({
           title: t.title,
           cardTitle: t.h1 || t.title,
           url: t.url,
         }))),
         countries,
-        top,
+        topPlaces,
+        topAttractions,
         types,
         articles,
         seo_text:

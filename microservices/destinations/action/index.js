@@ -167,7 +167,8 @@ const action = async (app) => {
    *
    * meta: { topLimit? (default 8) }
    * Ответ: { countries: [{slug, title, h1, level, image, description, intro, url}],
-   *          top: [{slug, title, h1, level, image, intro, url}],
+   *          topPlaces: [{slug, title, h1, level, image, intro, url}],  // level='place' (хабы)
+   *          topAttractions: [{slug, title, h1, level, image, intro, url}],  // level='attraction'
    *          types: [{slug, name, name_plural, icon, priority}] }
    *   или { error }
    */
@@ -202,40 +203,52 @@ const action = async (app) => {
         url: `/destinations/${r.slug}`,
       }))
 
-      // топ-места: места и достопримечательности с картинкой, по приоритету.
+      // топ-места (хабы) и топ-достопримечательности — с картинкой, по приоритету.
       // Картинку фильтруем в JS (ArcadeDB-диалект не любит IS NOT NULL в проекции).
-      const topRaw = await db.queryAll(
-        `SELECT @rid as rid, slug, title, h1, level, image, description, content
-         FROM Dest WHERE status = 'published' AND level IN ('attraction','place')
-         ORDER BY priority DESC LIMIT 16`
-      )
-      const top = []
-      for (const r of topRaw || []) {
-        if (!r.image) continue
-        if (top.length >= topLimit) break
-        // полный путь от корня (russia/gornyj-altaj/teleckoe-ozero) — как в search
-        let path = r.slug || ''
-        try {
-          const chain = r.rid ? await db.parentsChain(r.rid) : []
-          path = (chain || []).map((c) => c.slug).reverse().filter(Boolean).join('/')
-        } catch (_) { /* оставляем slug */ }
-        top.push({
-          slug: r.slug,
-          title: r.title || '',
-          h1: r.h1 || r.title || '',
-          level: r.level || '',
-          image: r.image,
-          intro: firstParagraph(r.content && r.content.html ? r.content.html : (r.content || '')),
-          url: path ? `/destinations/${path}` : '',
-        })
+      // Защита от черновиков: если любой предок (рубрика/регион/страна) — draft,
+      // запись публично недоступна, как в article:latest (getClosedRids).
+      const closed = await db.getClosedRids()
+      const buildTop = async (level, limit) => {
+        const raw = await db.queryAll(
+          `SELECT @rid as rid, slug, title, h1, level, image, description, content
+           FROM Dest WHERE status = 'published' AND level = '${level}'
+           ORDER BY priority DESC LIMIT 16`
+        )
+        const out = []
+        for (const r of raw || []) {
+          if (!r.image) continue
+          if (out.length >= limit) break
+          // полный путь от корня (russia/gornyj-altaj/teleckoe-ozero) — как в search
+          let path = r.slug || ''
+          let hidden = false
+          try {
+            const chain = r.rid ? await db.parentsChain(r.rid) : []
+            path = (chain || []).map((c) => c.slug).reverse().filter(Boolean).join('/')
+            // хоть один предок не опубликован → запись не публично доступна
+            hidden = (chain || []).some((c) => closed.has(String(c.rid)))
+          } catch (_) { /* оставляем slug */ }
+          if (hidden) continue
+          out.push({
+            slug: r.slug,
+            title: r.title || '',
+            h1: r.h1 || r.title || '',
+            level: r.level || '',
+            image: r.image,
+            intro: firstParagraph(r.content && r.content.html ? r.content.html : (r.content || '')),
+            url: path ? `/destinations/${path}` : '',
+          })
+        }
+        return out
       }
+      const topPlaces = await buildTop('place', topLimit)
+      const topAttractions = await buildTop('attraction', topLimit)
 
       // типы мест (чипы на главной)
       const types = await db.queryAll(
         `SELECT slug, name, name_plural, icon, priority FROM DestType ORDER BY priority ASC`
       )
 
-      res.json({ countries, top, types: types || [] })
+      res.json({ countries, topPlaces, topAttractions, types: types || [] })
     } catch (err) {
       console.log('⚡ err::destinations:home', err)
       res.status(500).json({ error: err.message || 'home data failed' })
