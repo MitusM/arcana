@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <meta name="robots" content="{{ robots | default('index, follow') }}" />
+    <meta name="description" content="{{ description | default('') }}" />
+    <title>{{ title }}</title>
+    {% if canonical %}<link rel="canonical" href="{{ canonical }}" />{% endif %}
+    <!-- BreadcrumbList schema -->
+    {{ breadcrumb_schema | safe }}
+    <!-- Home schemas (WebSite + ItemList топ-мест) -->
+    {{ home_schema | safe }}
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{ og_title | default(title) }}" />
+    {% set ogd = og_description | default(description) %}{% if ogd %}<meta property="og:description" content="{{ ogd }}" />{% endif %}
+    {% if og_image %}<meta property="og:image" content="{{ og_image }}" />{% endif %}
+    {% if canonical %}<meta property="og:url" content="{{ canonical }}" />{% endif %}
+    <meta property="og:site_name" content="frt.su" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {% if og_image %}<meta name="twitter:image" content="{{ og_image }}" />{% endif %}
+    {# Fraunces — заголовочный serif для hero-заголовков (из прототипа wander-russia.html) #}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,200..900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/public/css/style.css" />
+    <link rel="stylesheet" href="/public/css/vendors.css" />
+    <link rel="stylesheet" href="/public/css/destinations.css" />
+  </head>
+  <body>
+    {% include "header.html" %}
+
+    <main class="site-main" role="main">
+      {% include page %}
+    </main>
+
+    <footer class="dest-foot">
+      <div class="wrap">
+        © {{ current_year | default('2026') }} frt.su — путеводитель по направлениям
+      </div>
+    </footer>
+    <script src="/public/js/style.js"></script>
+    <script src="/public/js/destinations.js"></script>
+  </body>
+</html>

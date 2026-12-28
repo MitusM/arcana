@@ -1,0 +1,16 @@
+{
+  "name": "home",
+  "version": "1.0.0",
+  "description": "Главная страница туристического портала frt.su (агрегатор направлений, мест и статей)",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "author": "MitusM",
+  "license": "MIT",
+  "devDependencies": {
+    "amqplib": "^2.0.1",
+    "nanoid": "^6.0.1"
+  }
+}

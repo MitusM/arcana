@@ -162,6 +162,86 @@ const action = async (app) => {
     }
   })
 
+  /**
+   * destinations:home — данные для главной страницы портала (frt.su/).
+   *
+   * meta: { topLimit? (default 8) }
+   * Ответ: { countries: [{slug, title, h1, level, image, description, intro, url}],
+   *          top: [{slug, title, h1, level, image, intro, url}],
+   *          types: [{slug, name, name_plural, icon, priority}] }
+   *   или { error }
+   */
+  app.action('destinations:home', async (meta, res) => {
+    try {
+      const db = await app.options.db
+      const topLimit = Math.min(parseInt((meta && meta.topLimit) || 8, 10), 16)
+
+      // первый абзац из HTML-контента (для превью в карточке)
+      const firstParagraph = (html) => {
+        if (!html) return ''
+        const src = String(html)
+        const m = src.match(/<p[^>]*>([\s\S]*?)<\/p>/i)
+        if (m) return m[1].trim()
+        const b = src.match(/^([\s\S]*?)(?=<h[1-6]|<div|<ul|<ol|<table|\z)/i)
+        return (b ? b[1] : src).trim()
+      }
+
+      // корни дерева (страны/регионы верхнего уровня) — как на /destinations/
+      const roots = await db.queryAll(
+        `SELECT @rid as rid, slug, title, h1, level, image, priority, description, content
+         FROM Dest WHERE out('PART_OF').size() = 0 AND status = 'published' ORDER BY priority DESC`
+      )
+      const countries = (roots || []).map((r) => ({
+        slug: r.slug,
+        title: r.title || '',
+        h1: r.h1 || r.title || '',
+        level: r.level || '',
+        image: r.image || '',
+        description: r.description || '',
+        intro: firstParagraph(r.content && r.content.html ? r.content.html : (r.content || '')),
+        url: `/destinations/${r.slug}`,
+      }))
+
+      // топ-места: места и достопримечательности с картинкой, по приоритету.
+      // Картинку фильтруем в JS (ArcadeDB-диалект не любит IS NOT NULL в проекции).
+      const topRaw = await db.queryAll(
+        `SELECT @rid as rid, slug, title, h1, level, image, description, content
+         FROM Dest WHERE status = 'published' AND level IN ('attraction','place')
+         ORDER BY priority DESC LIMIT 16`
+      )
+      const top = []
+      for (const r of topRaw || []) {
+        if (!r.image) continue
+        if (top.length >= topLimit) break
+        // полный путь от корня (russia/gornyj-altaj/teleckoe-ozero) — как в search
+        let path = r.slug || ''
+        try {
+          const chain = r.rid ? await db.parentsChain(r.rid) : []
+          path = (chain || []).map((c) => c.slug).reverse().filter(Boolean).join('/')
+        } catch (_) { /* оставляем slug */ }
+        top.push({
+          slug: r.slug,
+          title: r.title || '',
+          h1: r.h1 || r.title || '',
+          level: r.level || '',
+          image: r.image,
+          intro: firstParagraph(r.content && r.content.html ? r.content.html : (r.content || '')),
+          url: path ? `/destinations/${path}` : '',
+        })
+      }
+
+      // типы мест (чипы на главной)
+      const types = await db.queryAll(
+        `SELECT slug, name, name_plural, icon, priority FROM DestType ORDER BY priority ASC`
+      )
+
+      res.json({ countries, top, types: types || [] })
+    } catch (err) {
+      console.log('⚡ err::destinations:home', err)
+      res.status(500).json({ error: err.message || 'home data failed' })
+    }
+  })
+
   return app
 }
 

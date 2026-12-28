@@ -1,0 +1,120 @@
+{# ============================================================
+   page/home.html — главная страница портала frt.su
+   Данные (data):
+     title, h1, description, canonical, og_*,
+     countries: [{slug,title,h1,level,image,description,intro,url}],
+     top:       [{slug,title,h1,level,image,intro,url}],
+     types:     [{slug,name,name_plural,icon,priority}],
+     articles:  [{title,cardTitle,image,intro,url}],
+     seo_text, breadcrumb, breadcrumb_schema, home_schema
+   ============================================================ #}
+
+{# ---------- HERO: на всю ширину, фото + H1 ---------- #}
+{% set hero_img = top[0].image or (countries[0].image if countries else '') or '' %}
+{% if hero_img %}
+<div class="dest-hero">
+  <img class="dest-hero-bg" src="{{ hero_img }}" alt="{{ h1 }}" loading="eager" fetchpriority="high" />
+  <div class="dest-hero-shade"></div>
+  <div class="dest-hero-inner">
+    <h1 class="dest-h1 dest-h1-over">{{ h1 }}</h1>
+    {% if description %}<p class="dest-desc dest-desc-over">{{ description }}</p>{% endif %}
+    <div class="home-hero-cta">
+      <a class="btn btn-primary" href="/destinations/">Смотреть направления</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<h1 class="dest-h1">{{ h1 }}</h1>
+{% if description %}<p class="dest-desc">{{ description }}</p>{% endif %}
+{% endif %}
+
+{# ---------- НАПРАВЛЕНИЯ (страны/регионы) ---------- #}
+{% if countries and countries.length %}
+<section class="home-section">
+  <h2 class="dest-h2">Направления</h2>
+  <div class="dest-grid dest-grid--countries">
+    {% for c in countries %}
+    <a class="dest-card" href="{{ c.url }}">
+      {% if c.image %}
+      <div class="dc-media"><img class="dc-img" src="{{ c.image }}" alt="{{ c.h1 or c.title }}" loading="lazy" /></div>
+      {% endif %}
+      <div class="dc-body">
+        <span class="lv">{{ c.level }}</span>
+        <h3 class="t">{{ c.h1 or c.title }}</h3>
+        {% if c.description %}<span class="dc-desc">{{ c.description }}</span>{% endif %}
+        {% if c.intro %}<span class="dc-content">{{ c.intro | safe }}</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# ---------- ТОП-МЕСТА ---------- #}
+{% if top and top.length %}
+<section class="home-section">
+  <h2 class="dest-h2">Популярные места</h2>
+  <div class="dest-grid dest-grid--2col">
+    {% for t in top %}
+    <a class="dest-card" href="{{ t.url }}">
+      {% if t.image %}
+      <div class="dc-media"><img class="dc-img" src="{{ t.image }}" alt="{{ t.h1 or t.title }}" loading="lazy" /></div>
+      {% endif %}
+      <div class="dc-body">
+        <span class="lv">{{ t.level }}</span>
+        <h3 class="t">{{ t.h1 or t.title }}</h3>
+        {% if t.intro %}<span class="dc-content">{{ t.intro | safe }}</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="home-more"><a href="/destinations/">Все направления →</a></p>
+</section>
+{% endif %}
+
+{# ---------- ТИПЫ МЕСТ (чипы с иконками) ---------- #}
+{% if types and types.length %}
+<section class="home-section">
+  <h2 class="dest-h2">Что можно увидеть</h2>
+  <ul class="home-types">
+    {% for ty in types %}
+    <li class="home-type">
+      <span class="dest-type-badge-icon" data-icon="{{ ty.icon }}" aria-hidden="true"></span>
+      <span class="home-type-name">{{ ty.name_plural or ty.name }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{# ---------- СТАТЬИ ---------- #}
+{% if articles and articles.length %}
+<section class="home-section">
+  <h2 class="dest-h2">Статьи</h2>
+  <div class="art-grid">
+    {% for a in articles %}
+    <a class="art-card" href="{{ a.url }}">
+      {% if a.image %}
+      <div class="ac-media">
+        <img class="ac-img" src="{{ a.image }}" alt="{{ a.cardTitle }}" loading="lazy" />
+        <span class="t">{{ a.cardTitle }}</span>
+      </div>
+      {% endif %}
+      <div class="ac-body">
+        {% if not a.image %}<span class="t">{{ a.cardTitle }}</span>{% endif %}
+        {% if a.intro %}<span class="ac-desc">{{ a.intro }}</span>{% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="home-more"><a href="/article/">Все статьи →</a></p>
+</section>
+{% endif %}
+
+{# ---------- SEO-ТЕКСТ ---------- #}
+{% if seo_text %}
+<section class="home-section home-seo">
+  <h2 class="dest-h2">О портале</h2>
+  <p class="dest-desc">{{ seo_text }}</p>
+</section>
+{% endif %}

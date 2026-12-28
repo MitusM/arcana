@@ -210,6 +210,79 @@ const action = async (app) => {
     }
   })
 
+  /** article:latest — последние опубликованные статьи портала (без рубрики).
+   *  Для главной frt.su/: показывает свежий контент по всему сайту.
+   *  meta: { limit? (default 6, max 20) }
+   *  Ответ: { articles: [{ title, cardTitle, image, intro, url }] } */
+  app.action('article:latest', async (meta, res) => {
+    try {
+      const limit = Math.min(parseInt((meta && meta.limit) || 6, 10), 20)
+
+      // первый абзац HTML (превью карточки) — как в контроллере article
+      const firstParagraph = (html) => {
+        if (!html) return ''
+        const src = String(html)
+        const m = src.match(/<p[^>]*>([\s\S]*?)<\/p>/i)
+        if (m) return m[1].trim()
+        const b = src.match(/^([\s\S]*?)(?=<h[1-6]|<div|<ul|<ol|<table|$)/i)
+        return (b ? b[1] : src).trim()
+      }
+
+      const langString = (src) => {
+        if (!src) return ''
+        if (typeof src === 'string') return src
+        if (typeof src === 'object') {
+          if (typeof src.ru === 'string') return src.ru
+          if (typeof src.html === 'string') return src.html
+          if (src.html && typeof src.html === 'object') return String(src.html.ru || src.html.html || '')
+          const first = Object.values(src).find((v) => typeof v === 'string')
+          return first || ''
+        }
+        return String(src)
+      }
+
+      const arts = await db().queryAll(
+        `SELECT @rid as rid, title, h1, url, description, image, content, keyword, author, status, created
+         FROM Article WHERE status = 'published'
+         ORDER BY created DESC SKIP 0 LIMIT ${limit}`
+      )
+
+      const out = []
+      for (const a of arts || []) {
+        // путь статьи = путь её рубрики (цепочка предков) + url статьи — как в getSitemapTree
+        const row = await db().queryOne(
+          `SELECT out('HAS_ARTICLE').@rid AS parents FROM ${db()._rid(a.rid)}`
+        )
+        const parents = (row && row.parents) || []
+        const list = Array.isArray(parents) ? parents : [parents]
+        let rubricPath = ''
+        for (const p of list) {
+          if (!p) continue
+          const chain = await db().parentsChain(p)
+          const slugs = (chain || []).map((c) => c.url).reverse().filter(Boolean)
+          if (slugs.length) { rubricPath = slugs.join('/'); break }
+        }
+        if (!rubricPath) continue
+
+        const title = langString(a.title).trim()
+        const h1 = a.h1 ? String(a.h1).trim() : ''
+        const cardTitle = h1 && h1 !== title ? h1 : title
+        out.push({
+          title,
+          cardTitle,
+          image: a.image || '',
+          intro: firstParagraph(langString(a.content)) || langString(a.description).trim(),
+          url: `/article/${rubricPath}/${a.url}`,
+        })
+      }
+
+      okJson(res, { articles: out })
+    } catch (err) {
+      console.log('⚡ err::article:latest', err)
+      res.status(500).json({ error: err.message || 'article latest failed' })
+    }
+  })
+
   return app
 }
 
