@@ -88,9 +88,9 @@
 {% endif %}
 
 {# ---------- СТАТЬИ ---------- #}
-{% if articles and articles.length %}
 <section class="home-section">
   <h2 class="dest-h2">Статьи</h2>
+  {% if articles and articles.length %}
   <div class="art-grid">
     {% for a in articles %}
     <a class="art-card" href="{{ a.url }}">
@@ -108,8 +108,10 @@
     {% endfor %}
   </div>
   <p class="home-more"><a href="/article/">Все статьи →</a></p>
+  {% else %}
+  <p class="art-empty">Раздел наполняется.</p>
+  {% endif %}
 </section>
-{% endif %}
 
 {# ---------- SEO-ТЕКСТ ---------- #}
 {% if seo_text %}

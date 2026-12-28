@@ -247,6 +247,10 @@ const action = async (app) => {
          ORDER BY created DESC SKIP 0 LIMIT ${limit}`
       )
 
+      // закрытые поддеревья: рубрики-черновики (+ всё, что под ними) не видны публично,
+      // значит и статьи под ними — недоступные черновики, как в getSitemapTree
+      const closed = await db().getClosedRids()
+
       const out = []
       for (const a of arts || []) {
         // путь статьи = путь её рубрики (цепочка предков) + url статьи — как в getSitemapTree
@@ -259,6 +263,8 @@ const action = async (app) => {
         for (const p of list) {
           if (!p) continue
           const chain = await db().parentsChain(p)
+          // хоть одна рубрика в цепочке (сама или предок) не опубликована → статья черновик
+          if ((chain || []).some((c) => closed.has(String(c.rid)))) continue
           const slugs = (chain || []).map((c) => c.url).reverse().filter(Boolean)
           if (slugs.length) { rubricPath = slugs.join('/'); break }
         }
