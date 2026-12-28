@@ -20,6 +20,26 @@ const endpoints = async (app) => {
     }
   })
 
+  // ---- SEO: /home/* — только служебное и будущая админка ----
+  // Главная портала доступна ТОЛЬКО на '/'. Публичный /home/ — дубль контента:
+  // 301 на корень (склеивает дубль, сохраняет ссылочный вес).
+  // /home/sitemap.xml — пропускаем к home MC (подключён в корневой sitemap).
+  // /home/admin/* — зарезервировано под будущую админку (пока 404).
+  // В micromq-Response нет res.redirect — отдаём 301 через writeHead+end.
+  const homeRedirect = (req, res) => {
+    res.writeHead(301, { Location: '/' })
+    res.end()
+  }
+  app.get('/home', homeRedirect)
+  app.all('/home/:rest(.*)', async (req, res, next) => {
+    const rest = req.params.rest || ''
+    if (rest === 'sitemap.xml') return next()
+    if (rest === 'admin' || rest.startsWith('admin/')) {
+      return res.status(404).end('Not Found')
+    }
+    return homeRedirect(req, res)
+  })
+
   app.all('/:microservice/(.*)', async (req, res) => {
     try {
       await res.delegate(req.params.microservice)
