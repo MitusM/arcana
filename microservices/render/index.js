@@ -1,5 +1,5 @@
 // const MicroMQ = require('micromq')
-const MicroMQ = require("../../core/micromq/src/MicroService");
+const MicroMQ = require('@frt/warren');
 const error = require("./error/index");
 const render = require("./service/render");
 

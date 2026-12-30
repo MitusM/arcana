@@ -1,4 +1,4 @@
-import Gateway from './core/micromq/gateway.js'
+import Gateway from '@frt/warren/gateway'
 import dotenv from 'dotenv'
 // import { createRequire } from 'module'
 

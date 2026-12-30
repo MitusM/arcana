@@ -113,7 +113,6 @@ og-cache/
 *.config.js
 
 /core/session
-/core/micromq
 /images/.bak.*
 
 # Загруженные изображения (пишет uploads-МС на диск; в VCS не храним)

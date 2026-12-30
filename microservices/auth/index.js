@@ -1,8 +1,6 @@
 import 'dotenv/config'
 import dotenv from 'dotenv'
-import pkg from 'app-root-path'
-const reqModule = pkg.require
-const MicroMQ = reqModule('./core/micromq/src/MicroService.js')
+import MicroMQ from '@frt/warren'
 
 import { error } from './service/errorServices.js'
 
