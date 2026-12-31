@@ -17,6 +17,7 @@ import { Model } from '../service/modelServices.js'
 import { validateDestInput, normalizeSlug } from '../service/validation.js'
 import { Cache } from '../service/cacheServices.js'
 import { csrfOk } from '../service/csrf.js'
+import { getAuth } from '../../../shared/auth.js'
 import File from '../core/images/index.js'
 
 const appRoot = pkg.path
@@ -933,7 +934,10 @@ const endpoints = async (app) => {
   // GET /destinations/my-trips — список поездок текущего пользователя
   app.get('/destinations/my-trips', async (req, res) => {
     try {
-      const user = req.session && req.session.user
+      // Авторизация — по JWT-куке arcana_token (shared/auth.js), НЕ req.session:
+      // после миграции auth на JWT (26.12.2026) session-user в МС не резолвится.
+      const auth = await getAuth(req, res.app.ask.bind(res.app))
+      const user = auth && auth.user
       if (!user || !user.rid) {
         return res.status(401).json({ error: 'unauthorized' })
       }
@@ -963,7 +967,8 @@ const endpoints = async (app) => {
   // POST /destinations/add-to-trip — добавить место в поездку
   app.post('/destinations/add-to-trip', async (req, res) => {
     try {
-      const user = req.session && req.session.user
+      const auth = await getAuth(req, res.app.ask.bind(res.app))
+      const user = auth && auth.user
       if (!user || !user.rid) {
         return res.status(401).json({ error: 'unauthorized' })
       }

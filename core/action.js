@@ -78,6 +78,17 @@ const action = (app) => {
     }
   })
 
+  // 🚨 warren prepareRequest ставит req.session = {} (заглушка, чтобы код МС
+  // не падал на undefined), но express-session при self-awareness
+  // (`if (req.session) { next(); return }`) считает сессию уже существующей и
+  // ПРОПУСКАЕТ инициализацию → нет sid-cookie, csrf-секрет не переживает
+  // между запросами → логин падает 403 csrf mismatch. Удаляем заглушку,
+  // чтобы express-session создал настоящую сессию.
+  app.use((req, res, next) => {
+    if (req.session && !req.sessionID) delete req.session
+    next()
+  })
+
   app.use(
     session({
       secret: SESSION_SECRET,
